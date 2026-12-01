@@ -14,6 +14,7 @@ import {
   useToast,
   fmtDateTime,
   TableWrap,
+  Tabs,
 } from '../../components/ui.jsx';
 import { t } from '../../i18n.js';
 const TABS = [
@@ -69,23 +70,16 @@ export default function DeletionRequests() {
       title={t('Бүртгэл устгах хүсэлт')}
       subtitle={t('Мэдүүлэгчийн хувийн мэдээллийг устгах хүсэлтийг шийдвэрлэнэ')}
     >
-      <div className="row-actions" role="tablist">
-        {TABS.map(([k, l]) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={k === status}
-            className={`btn ${k === status ? 'btn-primary' : 'btn-ghost'} btn-sm`}
-            onClick={() =>
-              setSp({
-                status: k,
-              })
-            }
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label={t('Хүсэлтийн төлөв')}
+        items={TABS}
+        value={status}
+        onChange={(k) =>
+          setSp({
+            status: k,
+          })
+        }
+      />
       <ErrorBox error={error} onRetry={reload} />
       {loading && !data ? (
         <Skeleton rows={3} />

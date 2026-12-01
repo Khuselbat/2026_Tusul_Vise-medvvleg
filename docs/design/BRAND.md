@@ -99,3 +99,20 @@ Dark горим **анхдагч** (D-90); light нь ижил шатлалта�
 
 - **Phase A (суурь):** хуучин teal/цайвар палитр, систем фонт, “V” үсэгтэй лого → шинэ токен (dark анхдагч), Inter,
   паспорт-бөмбөрцөг-тэмдэгтэй SVG лого, favicon/икон/manifest. Бүх дэлгэц токеноор дамжин шинэ өнгөнд шилжсэн.
+- **Phase B (бүрэлдэхүүн):** системийн select сум, дүрсгүй alert, opacity-той disabled, товчоор хийсэн tab, тэмдэггүй
+  `<details>` → брэндийн chevron, төлөвийн дүрстэй alert, контраст хадгалсан disabled/readonly, `<Tabs>` сегмент,
+  `<Accordion>`; нэг радиус (10/16/24), зай, сүүдэр, фокус бүх бүрэлдэхүүнд.
+
+## 8. Бүрэлдэхүүн (`client/src/components/ui.jsx`)
+
+| Бүрэлдэхүүн | Анги | Тэмдэглэл |
+| --- | --- | --- |
+| `Button`, `LinkButton` | `.btn-primary/-ghost/-danger`, `.btn-sm/-lg`, `.btn-link` | 44px (sm 36, lg 56); disabled — `opacity`, hover-гүй |
+| `Field` + input/select/textarea | `.field`, `.has-error` | 48px; select — `--ic-chevron`; disabled/readonly (D-97) |
+| `Card`, `Empty`, `Skeleton` | `.card`, `.empty`, `.skeleton` | `--radius`, `--shadow` |
+| `Badge` | `.badge-ok/-warn/-danger/-info/-muted` | Цэг + текст (өнгөнөөс гадна) |
+| `Alert`, `ErrorBox` | `.alert-info/-warn/-danger/-ok` | Mask дүрс (D-96); товч баруун талд |
+| `Modal`, `Confirm` | `.modal` | Фокус trap, Esc, SVG хаах товч |
+| `Tabs` | `.tabs`, `.tab` | WAI-ARIA tablist, ←/→/Home/End (D-98) |
+| `Accordion` | `details.accordion` | Native `<details>`; FAQ ижил хэв маяг |
+| Toast, Stepper, Progress, Pagination | `.toast`, `.steps`, `.progress`, `.pagination` | Mobile-д toast бүтэн өргөн |

@@ -142,6 +142,21 @@ Brief: `docs/design/` (mockup-home.png, mockup-hero.png, mockup-home.html), бр
   `site.webmanifest`, `theme-color`.
 - a11y e2e: dark (анхдагч) ба light хоёр горимд axe.
 
-### Дараагийн үе — Phase B (бүрэлдэхүүн)
-Button, Input/Select/Textarea, Card, Badge (төлөвийн хувилбар), Alert, Modal/Confirm, Tabs, Accordion, Stepper, Progress,
-Toast, Skeleton, Empty, Error, Navbar, Footer — нэг радиус/зай/сүүдэр/hover/focus/disabled. Төлөвийн нэр хуучнаараа (D-94).
+### Phase B — Бүрэлдэхүүн ✅ (2026-11-26 хэсэгчлэн, 2026-12-01 дуусгасан, салбар `feat/redesign-phase-b`)
+- **Эхний хэсэг (c26ed5d):** нэвтэрсэн header (glass, user chip, горим/хэл), sidebar, Button (+`.btn-lg`), Card, label/hint,
+  Badge, Alert, Stepper, Progress, Skeleton, Modal, Toast, Empty (folder дүрс) — токеноор.
+- **Select:** системийн сумыг брэндийн chevron-оор (`--ic-chevron`, горим бүрт `--muted` өнгө), `option` карт өнгөтэй.
+  Shorthand `background:`-ийг `background-color` болгосон (focus, алдаатай, `.lang-select`) — chevron арилахгүй.
+- **Disabled/readonly** нэг хэв маяг, opacity-гүй (D-97); checkbox/radio 20px; бүх интерактив элементэд нэг фокус хүрээ.
+- **Alert:** төлөв бүр өөрийн дүрстэй (info/warn/danger/ok) — CSS mask (D-96), гараар бичсэн `.alert`-д ч; товч баруун талд.
+- **Шинэ бүрэлдэхүүн (`ui.jsx`):** `<Tabs>` (WAI-ARIA tablist, ←/→/Home/End, roving tabindex, тоолуур, D-98) →
+  админы “Устгах хүсэлт”-ийн шүүлтүүр; `<Accordion>` (native details, chevron) → BarChart “Хүснэгтээр харах”; FAQ ижил хүрээ/hover.
+- Modal хаах товч SVG дүрстэй (×-ийн оронд), footer mobile-д товч бүтэн өргөн; Toast mobile-д бүтэн өргөн; Pagination токен.
+- Navbar/Footer: зочны (`.g-*`) ба нэвтэрсэн header/sidebar нь өмнөх ажлаар токенжсон — нэмэлт өөрчлөлтгүй.
+- **Шалгалт:** эхлэхийн өмнө main (45e3ce2) CI бүх job ногоон (сервер тест Node 22/24, E2E, lint, build, audit, Docker, нөөц).
+  Phase B-ийн дараа локалд ESLint, Prettier, client build ногоон. Серверийн тест, E2E, axe-г PR-ийн CI-аар шалгана
+  (CI зөвхөн main push болон PR дээр ажилладаг; локалд MySQL байхгүй).
+
+### Дараагийн үе — Phase C (зочны нүүр)
+Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт, хэсгүүдийг шинэ бүрэлдэхүүнээр; “өмнө/дараа” зургийг
+`docs/screenshots/redesign/after/`-д. Текстийн үнэн байдлын дүрэм (BRAND.md §6) мөрдөнө.

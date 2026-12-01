@@ -103,6 +103,13 @@
   --fs-body: clamp(0.9375rem, 0.88rem + 0.18vw, 1.0625rem); /* 15 → 17 */
   --fs-small: clamp(0.8125rem, 0.78rem + 0.1vw, 0.875rem); /* 13 → 14 */
 
+  /* ── Дүрс (mask — өнгийг currentColor/токеноос авна; CSP img-src data:) ── */
+  --ic-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5M12 8h.01'/%3E%3C/svg%3E");
+  --ic-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+  --ic-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E");
+  --ic-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12.5l2.5 2.5L16 9.5'/%3E%3C/svg%3E");
+  --ic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393aac5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --gutter: clamp(16px, 4vw, 64px); /* хажуугийн зай */
   --wrap: min(100% - 2 * var(--gutter), 1680px); /* нийтлэг container-ийн өргөн */
@@ -163,6 +170,7 @@
   --shadow: 0 1px 2px rgba(11, 27, 51, 0.06), 0 4px 14px rgba(11, 27, 51, 0.05);
   --shadow-md: 0 2px 6px rgba(11, 27, 51, 0.06), 0 14px 32px rgba(11, 27, 51, 0.09);
   --shadow-lg: 0 24px 60px rgba(11, 27, 51, 0.16);
+  --ic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2353698a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 * {
   box-sizing: border-box;
@@ -950,7 +958,7 @@ select,
 textarea {
   font: inherit;
   color: var(--ink);
-  background: var(--field);
+  background-color: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
@@ -980,7 +988,7 @@ textarea:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 4px var(--ring);
-  background: var(--field-focus);
+  background-color: var(--field-focus);
 }
 input[type='file'] {
   padding: 9px 12px;
@@ -989,7 +997,7 @@ input[type='file'] {
 .has-error select,
 .has-error textarea {
   border-color: var(--danger);
-  background: var(--danger-bg);
+  background-color: var(--danger-bg);
 }
 .field-error {
   color: var(--danger);
@@ -1136,11 +1144,14 @@ tbody tr:hover {
   color: var(--muted);
   background: var(--neutral-bg);
 }
+/* Төлөв бүр өөрийн дүрстэй (өнгөнөөс гадна хэлбэрээр ялгана — WCAG 1.4.1); дүрс нь mask тул tone-ийн өнгийг авна */
 .alert {
+  --alert-icon: var(--ic-info);
+  --alert-tone: var(--info);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius-sm);
   margin-bottom: var(--sp-4);
@@ -1155,19 +1166,40 @@ tbody tr:hover {
   border-left-color: var(--info);
   color: var(--info-ink);
 }
+.alert::before {
+  content: '';
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background: var(--alert-tone);
+  -webkit-mask: var(--alert-icon) center / contain no-repeat;
+  mask: var(--alert-icon) center / contain no-repeat;
+}
+.alert > :is(.btn, button) {
+  margin-left: auto;
+  align-self: center;
+  flex-shrink: 0;
+}
 .alert-warn {
+  --alert-icon: var(--ic-warn);
+  --alert-tone: var(--warn);
   background: var(--warn-bg);
   border-color: var(--warn-line);
   border-left-color: var(--warn);
   color: var(--warn-ink);
 }
 .alert-danger {
+  --alert-icon: var(--ic-danger);
+  --alert-tone: var(--danger);
   background: var(--danger-bg);
   border-color: var(--danger-line);
   border-left-color: var(--danger);
   color: var(--danger-ink);
 }
 .alert-ok {
+  --alert-icon: var(--ic-ok);
+  --alert-tone: var(--ok);
   background: var(--ok-bg);
   border-color: var(--ok-line);
   border-left-color: var(--ok);
@@ -1831,7 +1863,7 @@ tr.selected td {
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
+  background-color: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -2646,4 +2678,209 @@ dl.kv dd {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 999px;
+}
+
+/* ══ Phase B — бүрэлдэхүүн (docs/design/BRAND.md §5) ══
+   Нэг радиус/зай/сүүдэр/hover/focus/disabled. Энэ хэсэг файлын төгсгөлд — дээрх тусгай (.filters, .lang-select…)
+   padding-ийг select-ийн сумны зайгаар дарна. */
+
+/* ── Select: системийн сумыг брэндийн chevron-оор ── */
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--ic-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.lang-select:not([multiple]) {
+  padding-right: 32px;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+select option {
+  background-color: var(--card);
+  color: var(--ink);
+}
+
+/* ── Disabled / readonly: нэг хэв маяг (opacity-гүй — текстийн контраст хэвээр, D-78) ── */
+:is(input, select, textarea):disabled {
+  background-color: var(--bg-2);
+  border-color: var(--line);
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
+:is(input, textarea)[readonly] {
+  background-color: var(--bg-2);
+  border-style: dashed;
+}
+.icon-btn:disabled,
+.btn-link:disabled {
+  color: var(--muted);
+  background: none;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.check input,
+.radio input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  cursor: pointer;
+}
+:is(.check, .radio):has(input:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+/* Фокус: тусгай hover/сүүдэртэй элементэд ч нэг хүрээ */
+:is(.btn, .icon-btn, .btn-link, .side-link, .g-link, .tab, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Tabs (ui.jsx <Tabs>) — сегментлэсэн удирдлага ── */
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  margin-bottom: var(--sp-4);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius-sm) + var(--sp-1));
+  max-width: 100%;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.tab:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.tab[aria-selected='true'] {
+  background: var(--card);
+  border-color: var(--line-strong);
+  color: var(--primary);
+  box-shadow: var(--shadow);
+}
+.tab .tab-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ── Accordion (ui.jsx <Accordion>, нүүрний FAQ) ── */
+details.accordion,
+.faq details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+details.accordion + details.accordion {
+  margin-top: var(--sp-2);
+}
+details.accordion[open],
+.faq details[open] {
+  border-color: var(--line-strong);
+}
+details.accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 48px;
+  padding: var(--sp-3) var(--sp-4);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+details.accordion > summary::-webkit-details-marker {
+  display: none;
+}
+:is(details.accordion, .faq details) > summary:hover {
+  background: var(--hover);
+}
+details.accordion > summary .icon {
+  color: var(--primary);
+  transition: transform 0.2s var(--ease);
+}
+details.accordion[open] > summary .icon {
+  transform: rotate(180deg);
+}
+details.accordion > .accordion-body {
+  padding: 0 var(--sp-4) var(--sp-4);
+  overflow-x: auto;
+}
+
+/* ── Modal/Toast/Pagination — токен ── */
+.modal-foot {
+  padding: var(--sp-4) var(--sp-5);
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.modal-head .icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.toasts {
+  bottom: var(--sp-5);
+  right: var(--sp-5);
+  gap: var(--sp-2);
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  border-radius: var(--radius);
+}
+.pagination {
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 860px) {
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .toasts {
+    left: var(--sp-4);
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+  }
+  .toast {
+    max-width: none;
+  }
+  .modal-foot > .btn {
+    flex: 1 1 auto;
+  }
 }

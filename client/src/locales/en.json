@@ -931,6 +931,7 @@
   "Хүсэлт олдсонгүй.": "Request not found.",
   "Хүсэлт хэт том байна.": "The request is too large.",
   "Хүсэлтийг баталгаажуулж чадсангүй.": "The request could not be verified.",
+  "Хүсэлтийн төлөв": "Request status",
   "Хүсэлтийг татгалзах уу?": "Reject the request?",
   "Хүсэлтийг татгалзлаа.": "Request rejected.",
   "Хүсэлтийн түлхүүр буруу.": "Invalid request key.",
