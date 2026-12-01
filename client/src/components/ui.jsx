@@ -290,7 +290,7 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label={t('Хаах')}>
-            ×
+            <Icon name="close" size={20} />
           </button>
         </div>
         <div className="modal-body">{children}</div>
@@ -337,6 +337,57 @@ export function Pagination({ page, pageSize, total, onPage }) {
     </div>
   );
 }
+
+/**
+ * Сегментлэсэн tab (WAI-ARIA Tabs): items = [[key, label, count?]]. Roving tabindex — Tab-аар нэг л удаа орж,
+ * ←/→/Home/End-ээр шилжиж сонгоно. Шүүлтүүр маягаар ашиглавал panelId өгөхгүй байж болно.
+ */
+export function Tabs({ label, items, value, onChange, panelId }) {
+  const refs = useRef([]);
+  const idx = Math.max(0, items.findIndex(([k]) => k === value));
+  const onKey = (e) => {
+    const last = items.length - 1;
+    const next = { ArrowRight: idx + 1, ArrowLeft: idx - 1, Home: 0, End: last }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const i = next < 0 ? last : next > last ? 0 : next;
+    refs.current[i]?.focus();
+    onChange(items[i][0]);
+  };
+  return (
+    <div className="tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
+      {items.map(([k, l, count], i) => (
+        <button
+          key={k}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          role="tab"
+          className="tab"
+          aria-selected={k === value}
+          aria-controls={panelId}
+          tabIndex={i === idx ? 0 : -1}
+          onClick={() => k !== value && onChange(k)}
+        >
+          {l}
+          {count !== undefined && count !== null && <span className="tab-count">{count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Нээгддэг хэсэг — native <details> (гар, дэлгэц уншигчид нэмэлт кодгүй ажиллана). */
+export const Accordion = ({ summary, children, open, className = '' }) => (
+  <details className={`accordion ${className}`.trim()} open={open}>
+    <summary>
+      <span>{summary}</span>
+      <Icon name="chevron" size={18} />
+    </summary>
+    <div className="accordion-body">{children}</div>
+  </details>
+);
 
 /* ───────── Toast мэдэгдэл ───────── */
 const ToastCtx = createContext(() => {});

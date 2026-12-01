@@ -2,6 +2,7 @@
 // Нэг цуваа (гарчиг нь нэрлэнэ, legend шаардлагагүй); тэг суурьтай нэг тэнхлэг; нимгэн тор;
 // багана бүр гараар сонгогдох (Tab) + aria-label; hover/focus tooltip; хүснэгт хувилбар (details).
 import { useState } from 'react';
+import { Accordion } from './ui.jsx';
 
 /** “Цэвэр” дээд утга ба алхам: тоо хэмжээнд бүхэл алхам (0.5 гэх мэт бутархай тэмдэглэгээгүй) */
 import { t } from '../i18n.js';
@@ -131,8 +132,7 @@ export function BarChart({ data, title, unit = '', format = (v) => String(v), he
           </div>
         )}
       </div>
-      <details className="small">
-        <summary>{t('Хүснэгтээр харах')}</summary>
+      <Accordion className="small" summary={t('Хүснэгтээр харах')}>
         <table>
           <thead>
             <tr>
@@ -149,7 +149,7 @@ export function BarChart({ data, title, unit = '', format = (v) => String(v), he
             ))}
           </tbody>
         </table>
-      </details>
+      </Accordion>
     </figure>
   );
 }
