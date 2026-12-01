@@ -153,7 +153,9 @@ Brief: `docs/design/` (mockup-home.png, mockup-hero.png, mockup-home.html), бр
   админы “Устгах хүсэлт”-ийн шүүлтүүр; `<Accordion>` (native details, chevron) → BarChart “Хүснэгтээр харах”; FAQ ижил хүрээ/hover.
 - Modal хаах товч SVG дүрстэй (×-ийн оронд), footer mobile-д товч бүтэн өргөн; Toast mobile-д бүтэн өргөн; Pagination токен.
 - Navbar/Footer: зочны (`.g-*`) ба нэвтэрсэн header/sidebar нь өмнөх ажлаар токенжсон — нэмэлт өөрчлөлтгүй.
-- **Шалгалт:** CI (салбарын push) — доорх “Шалгалт B”.
+- **Шалгалт:** эхлэхийн өмнө main (45e3ce2) CI бүх job ногоон (сервер тест Node 22/24, E2E, lint, build, audit, Docker, нөөц).
+  Phase B-ийн дараа локалд ESLint, Prettier, client build ногоон. Серверийн тест, E2E, axe-г PR-ийн CI-аар шалгана
+  (CI зөвхөн main push болон PR дээр ажилладаг; локалд MySQL байхгүй).
 
 ### Дараагийн үе — Phase C (зочны нүүр)
 Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт, хэсгүүдийг шинэ бүрэлдэхүүнээр; “өмнө/дараа” зургийг

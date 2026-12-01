@@ -344,7 +344,10 @@ export function Pagination({ page, pageSize, total, onPage }) {
  */
 export function Tabs({ label, items, value, onChange, panelId }) {
   const refs = useRef([]);
-  const idx = Math.max(0, items.findIndex(([k]) => k === value));
+  const idx = Math.max(
+    0,
+    items.findIndex(([k]) => k === value),
+  );
   const onKey = (e) => {
     const last = items.length - 1;
     const next = { ArrowRight: idx + 1, ArrowLeft: idx - 1, Home: 0, End: last }[e.key];
