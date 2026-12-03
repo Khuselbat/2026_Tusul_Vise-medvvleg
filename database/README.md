@@ -3,7 +3,7 @@
 | Файл / хавтас | Зориулалт |
 | --- | --- |
 | `migrations/NNN_*.sql` | **Схемийн цорын ганц эх сурвалж.** `cd server && npm run db:migrate` ажиллуулна. Хэрэгжсэн файлыг засахгүй. |
-| `civiz_full_schema.sql` | Migration 001–015-ийн **эцсийн төлөв**: 26 хүснэгт, 6 бүлэг, монгол `COMMENT`-тэй, `roles`/`document_types` лавлах өгөгдөлтэй. ER диаграмд зориулав. |
+| `civiz_full_schema.sql` | Migration 001–015-ийн **эцсийн төлөв**: `mysqldump --no-data --routines` (`schema_migrations`-гүй), 26 хүснэгт, 45 FK. ER диаграмд зориулав. Монгол `COMMENT`-тэй өмнөх хувилбар: `git show fb2763e:database/civiz_full_schema.sql`. |
 | `civiz_seed_data.sql` | `npm run db:seed`-ийн зохиомол демо өгөгдөл (INSERT). Схемийн файлын дараа ачаална. |
 | `civiz_schema.dbml` | dbdiagram.io-ийн DBML хэлбэр (`TableGroup`-оор 6 бүлэг, CHECK нөхцөл хүснэгтийн Note-д). |
 | `reference/` | Визийн лавлах мэдээллийн ноорог (эх сурвалжтай, нийтлээгүй). |
@@ -31,12 +31,15 @@
 
 ## ER диаграм гаргах
 
+Бэлэн зургууд: [`docs/erd/`](../docs/erd/) — `00_full` (бүх хүснэгт, FK) ба бүлэг тус бүр (PNG/SVG, Mermaid). Дахин үүсгэх:
+`node scripts/erd.mjs --render` (ажиллаж буй сангаас; Chrome-ын зам `docs/erd/.puppeteer.json`-д). Тайлан: `docs/erd/report.md`.
+
 ### MySQL Workbench 8.0
 1. **File → New Model**.
 2. **File → Import → Reverse Engineer MySQL Create Script…**
 3. `database/civiz_full_schema.sql`-ийг сонгоно.
 4. **Place imported objects on a diagram** чагтлах → **Execute** → **Next** → **Finish**.
-5. Диаграм `EER Diagram` табд гарна. Хүснэгт, баганын `COMMENT` нь объект дээр давхар товшиход харагдана.
+5. Диаграм `EER Diagram` табд гарна. Хүснэгт дээр давхар товшиж баганыг харна.
 
 ### dbdiagram.io
 - **DBML (санал болгох):** <https://dbdiagram.io/d> → шинэ диаграм → зүүн талын засварлагчид `civiz_schema.dbml`-ийн агуулгыг

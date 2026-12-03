@@ -1,0 +1,56 @@
+---
+title: Аюулгүй байдал, аудит, мэдэгдэл (+ холбогдох: applications, users)
+---
+erDiagram
+  mfa_recovery_codes {
+    bigint code_id PK
+    bigint user_id FK
+    char code_hash
+    datetime created_at
+    datetime used_at
+  }
+  audit_events {
+    bigint event_id PK
+    bigint actor_id FK
+    bigint application_id FK
+    varchar action
+    varchar entity_type
+    varchar entity_key
+    char request_id
+    datetime occurred_at
+  }
+  account_deletion_requests {
+    bigint request_id PK
+    bigint user_id FK
+    varchar status
+    varchar reason
+    datetime requested_at
+    bigint decided_by FK
+    datetime decided_at
+    varchar decision_note
+  }
+  notifications {
+    bigint notification_id PK
+    bigint user_id FK
+    varchar kind
+    bigint application_id FK
+    varchar ref
+    datetime created_at
+    datetime read_at
+    varchar email_status
+    tinyint email_attempts
+    datetime emailed_at
+  }
+  applications {
+    bigint application_id PK
+  }
+  users {
+    bigint user_id PK
+  }
+  users |o--o{ account_deletion_requests : "decided_by (1–N)"
+  users ||--o{ account_deletion_requests : "user_id (1–N)"
+  users |o--o{ audit_events : "actor_id (1–N)"
+  applications |o--o{ audit_events : "application_id (1–N)"
+  users ||--o{ mfa_recovery_codes : "user_id (1–N)"
+  applications |o--o{ notifications : "application_id (1–N)"
+  users ||--o{ notifications : "user_id (1–N)"

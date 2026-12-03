@@ -1,0 +1,79 @@
+---
+title: Визийн лавлах (+ холбогдох: application_documents, applications, profile_documents, users)
+---
+erDiagram
+  countries {
+    smallint country_id PK
+    char iso_code UK
+    varchar name_mn
+    varchar service_status
+    varchar official_result_url
+  }
+  visa_types {
+    bigint visa_type_id PK
+    smallint country_id FK
+    varchar code
+    tinyint is_active
+  }
+  visa_info_versions {
+    bigint version_id PK
+    bigint visa_type_id FK
+    int version_no
+    varchar name_mn
+    text description
+    varchar source_org
+    varchar source_url
+    date verified_at
+    bigint verified_by FK
+    bigint created_by FK
+    datetime created_at
+    datetime published_at
+    bigint published_by FK
+  }
+  visa_requirements {
+    bigint requirement_id PK
+    bigint version_id FK
+    varchar code
+    varchar title
+    text instructions
+    varchar applies_to
+    varchar original_or_copy
+    varchar translation_note
+    tinyint is_required
+    smallint sort_order
+  }
+  document_types {
+    varchar code PK
+    varchar name_mn
+    tinyint has_expiry
+    smallint sort_order
+    tinyint is_active
+  }
+  requirement_document_types {
+    bigint requirement_id PK, FK
+    varchar type_code PK, FK
+  }
+  application_documents {
+    bigint document_id PK
+  }
+  applications {
+    bigint application_id PK
+  }
+  profile_documents {
+    bigint document_id PK
+  }
+  users {
+    bigint user_id PK
+  }
+  visa_requirements ||--o{ application_documents : "requirement_id (1–N)"
+  visa_info_versions ||--o{ application_documents : "version_id (1–N)"
+  visa_info_versions ||--o{ applications : "version_id (1–N)"
+  document_types ||--o{ profile_documents : "type_code (1–N)"
+  visa_requirements ||--o{ requirement_document_types : "requirement_id (1–N)"
+  document_types ||--o{ requirement_document_types : "type_code (1–N)"
+  users ||--o{ visa_info_versions : "created_by (1–N)"
+  users |o--o{ visa_info_versions : "published_by (1–N)"
+  users |o--o{ visa_info_versions : "verified_by (1–N)"
+  visa_types ||--o{ visa_info_versions : "visa_type_id (1–N)"
+  visa_info_versions ||--o{ visa_requirements : "version_id (1–N)"
+  countries ||--o{ visa_types : "country_id (1–N)"

@@ -1,0 +1,48 @@
+---
+title: Профайл ба бичиг баримтын сан (+ холбогдох: document_types, users)
+---
+erDiagram
+  applicant_profiles {
+    bigint user_id PK, FK
+    varchar family_name
+    varchar given_name
+    date birth_date
+    char sex
+    char nationality_code
+    varchar marital_status
+    varbinary passport_number_enc
+    varchar passport_key_id
+    date passport_issued_on
+    date passport_expires_on
+    varchar contact_email
+    varchar contact_phone
+    varchar home_address
+    varchar occupation
+    varchar employer_or_school
+    datetime updated_at
+  }
+  profile_documents {
+    bigint document_id PK
+    bigint user_id FK
+    varchar type_code FK
+    varchar title
+    varchar original_name
+    varchar storage_key UK
+    varchar mime_type
+    bigint size_bytes
+    char sha256
+    varchar scan_status
+    datetime scanned_at
+    date issued_on
+    date valid_until
+    datetime uploaded_at
+  }
+  document_types {
+    varchar code PK
+  }
+  users {
+    bigint user_id PK
+  }
+  users ||--o| applicant_profiles : "user_id (1–1)"
+  document_types ||--o{ profile_documents : "type_code (1–N)"
+  users ||--o{ profile_documents : "user_id (1–N)"

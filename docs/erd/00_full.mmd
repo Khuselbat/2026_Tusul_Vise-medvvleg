@@ -1,0 +1,179 @@
+---
+title: civiz — бүх хүснэгт (26) ба FK (45)
+---
+erDiagram
+  account_deletion_requests {
+    bigint request_id PK
+    bigint user_id FK
+    bigint decided_by FK
+  }
+  applicant_profiles {
+    bigint user_id PK, FK
+  }
+  application_documents {
+    bigint document_id PK
+    bigint application_id FK
+    bigint version_id FK
+    bigint requirement_id FK
+    bigint supplement_id FK
+    varchar storage_key UK
+  }
+  application_forms {
+    bigint application_id PK, FK
+  }
+  application_handovers {
+    bigint handover_id PK
+    bigint application_id FK, UK
+    bigint operator_id FK
+    bigint evidence_file_id FK, UK
+  }
+  application_supplements {
+    bigint supplement_id PK
+    bigint application_id FK
+    bigint review_id FK, UK
+  }
+  applications {
+    bigint application_id PK
+    char public_id UK
+    bigint applicant_id FK
+    bigint assigned_operator_id FK
+    bigint version_id FK
+  }
+  audit_events {
+    bigint event_id PK
+    bigint actor_id FK
+    bigint application_id FK
+  }
+  countries {
+    smallint country_id PK
+    char iso_code UK
+  }
+  document_types {
+    varchar code PK
+  }
+  evidence_files {
+    bigint file_id PK
+    bigint application_id FK
+    bigint import_id FK
+    bigint uploaded_by FK
+    varchar storage_key UK
+  }
+  imported_applications {
+    bigint import_id PK
+    char public_id UK
+    bigint applicant_id FK
+  }
+  mfa_recovery_codes {
+    bigint code_id PK
+    bigint user_id FK
+  }
+  notifications {
+    bigint notification_id PK
+    bigint user_id FK
+    bigint application_id FK
+  }
+  official_result_verifications {
+    bigint verification_id PK
+    bigint result_id FK, UK
+    bigint operator_id FK
+  }
+  official_results {
+    bigint result_id PK
+    bigint application_id FK
+    bigint evidence_file_id FK, UK
+    bigint recorded_by FK
+  }
+  profile_documents {
+    bigint document_id PK
+    bigint user_id FK
+    varchar type_code FK
+    varchar storage_key UK
+  }
+  requirement_document_types {
+    bigint requirement_id PK, FK
+    varchar type_code PK, FK
+  }
+  reviews {
+    bigint review_id PK
+    bigint application_id FK
+    bigint operator_id FK
+  }
+  roles {
+    tinyint role_id PK
+    varchar code UK
+  }
+  user_sessions {
+    char session_id PK
+    bigint user_id FK
+  }
+  user_tokens {
+    bigint token_id PK
+    bigint user_id FK
+    char token_hash UK
+  }
+  users {
+    bigint user_id PK
+    char public_id UK
+    tinyint role_id FK
+    varchar email UK
+  }
+  visa_info_versions {
+    bigint version_id PK
+    bigint visa_type_id FK
+    bigint verified_by FK
+    bigint created_by FK
+    bigint published_by FK
+  }
+  visa_requirements {
+    bigint requirement_id PK
+    bigint version_id FK
+  }
+  visa_types {
+    bigint visa_type_id PK
+    smallint country_id FK
+  }
+  users |o--o{ account_deletion_requests : "decided_by (1–N)"
+  users ||--o{ account_deletion_requests : "user_id (1–N)"
+  users ||--o| applicant_profiles : "user_id (1–1)"
+  applications ||--o{ application_documents : "application_id (1–N)"
+  visa_requirements ||--o{ application_documents : "requirement_id (1–N)"
+  application_supplements |o--o{ application_documents : "supplement_id (1–N)"
+  visa_info_versions ||--o{ application_documents : "version_id (1–N)"
+  applications ||--o| application_forms : "application_id (1–1)"
+  applications ||--o| application_handovers : "application_id (1–1)"
+  evidence_files ||--o| application_handovers : "evidence_file_id (1–1)"
+  users ||--o{ application_handovers : "operator_id (1–N)"
+  applications ||--o{ application_supplements : "application_id (1–N)"
+  reviews ||--o| application_supplements : "review_id (1–1)"
+  users ||--o{ applications : "applicant_id (1–N)"
+  users |o--o{ applications : "assigned_operator_id (1–N)"
+  visa_info_versions ||--o{ applications : "version_id (1–N)"
+  users |o--o{ audit_events : "actor_id (1–N)"
+  applications |o--o{ audit_events : "application_id (1–N)"
+  applications |o--o{ evidence_files : "application_id (1–N)"
+  imported_applications |o--o{ evidence_files : "import_id (1–N)"
+  users ||--o{ evidence_files : "uploaded_by (1–N)"
+  users ||--o{ imported_applications : "applicant_id (1–N)"
+  users ||--o{ mfa_recovery_codes : "user_id (1–N)"
+  applications |o--o{ notifications : "application_id (1–N)"
+  users ||--o{ notifications : "user_id (1–N)"
+  users ||--o{ official_result_verifications : "operator_id (1–N)"
+  official_results ||--o| official_result_verifications : "result_id (1–1)"
+  applications ||--o{ official_results : "application_id (1–N)"
+  evidence_files |o--o| official_results : "evidence_file_id (1–1)"
+  users ||--o{ official_results : "recorded_by (1–N)"
+  document_types ||--o{ profile_documents : "type_code (1–N)"
+  users ||--o{ profile_documents : "user_id (1–N)"
+  visa_requirements ||--o{ requirement_document_types : "requirement_id (1–N)"
+  document_types ||--o{ requirement_document_types : "type_code (1–N)"
+  applications ||--o{ reviews : "application_id (1–N)"
+  users ||--o{ reviews : "operator_id (1–N)"
+  users ||--o{ user_sessions : "user_id (1–N)"
+  users ||--o{ user_tokens : "user_id (1–N)"
+  roles ||--o{ users : "role_id (1–N)"
+  users ||--o{ visa_info_versions : "created_by (1–N)"
+  users |o--o{ visa_info_versions : "published_by (1–N)"
+  users |o--o{ visa_info_versions : "verified_by (1–N)"
+  visa_types ||--o{ visa_info_versions : "visa_type_id (1–N)"
+  visa_info_versions ||--o{ visa_requirements : "version_id (1–N)"
+  countries ||--o{ visa_types : "country_id (1–N)"

@@ -1,0 +1,95 @@
+---
+title: Мэдүүлэг (+ холбогдох: application_documents, application_handovers, application_supplements, audit_events, evidence_files, notifications, official_results, reviews, users, visa_info_versions)
+---
+erDiagram
+  applications {
+    bigint application_id PK
+    char public_id UK
+    bigint applicant_id FK
+    bigint assigned_operator_id FK
+    datetime assigned_at
+    bigint version_id FK
+    char idempotency_key
+    varchar status
+    datetime created_at
+    datetime submitted_at
+    datetime archived_at
+    varchar applicant_ref_note
+    varbinary form_autosave_enc
+    varchar form_autosave_key_id
+    datetime form_autosave_at
+  }
+  application_forms {
+    bigint application_id PK, FK
+    varchar family_name
+    varchar given_name
+    date birth_date
+    char nationality_code
+    varbinary passport_number_enc
+    varchar passport_key_id
+    date passport_expires_on
+    varchar contact_email
+    varchar contact_phone
+    varchar travel_purpose
+    date intended_entry_on
+    date intended_exit_on
+    json extra_fields
+  }
+  imported_applications {
+    bigint import_id PK
+    char public_id UK
+    bigint applicant_id FK
+    char idempotency_key
+    varchar country_name
+    varchar visa_category
+    date applied_on
+    varchar authority
+    varchar official_ref
+    varchar outcome
+    text note
+    datetime created_at
+  }
+  application_documents {
+    bigint document_id PK
+  }
+  application_handovers {
+    bigint handover_id PK
+  }
+  application_supplements {
+    bigint supplement_id PK
+  }
+  audit_events {
+    bigint event_id PK
+  }
+  evidence_files {
+    bigint file_id PK
+  }
+  notifications {
+    bigint notification_id PK
+  }
+  official_results {
+    bigint result_id PK
+  }
+  reviews {
+    bigint review_id PK
+  }
+  users {
+    bigint user_id PK
+  }
+  visa_info_versions {
+    bigint version_id PK
+  }
+  applications ||--o{ application_documents : "application_id (1–N)"
+  applications ||--o| application_forms : "application_id (1–1)"
+  applications ||--o| application_handovers : "application_id (1–1)"
+  applications ||--o{ application_supplements : "application_id (1–N)"
+  users ||--o{ applications : "applicant_id (1–N)"
+  users |o--o{ applications : "assigned_operator_id (1–N)"
+  visa_info_versions ||--o{ applications : "version_id (1–N)"
+  applications |o--o{ audit_events : "application_id (1–N)"
+  applications |o--o{ evidence_files : "application_id (1–N)"
+  imported_applications |o--o{ evidence_files : "import_id (1–N)"
+  users ||--o{ imported_applications : "applicant_id (1–N)"
+  applications |o--o{ notifications : "application_id (1–N)"
+  applications ||--o{ official_results : "application_id (1–N)"
+  applications ||--o{ reviews : "application_id (1–N)"

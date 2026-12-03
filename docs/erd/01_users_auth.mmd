@@ -1,0 +1,106 @@
+---
+title: Хэрэглэгч ба нэвтрэлт (+ холбогдох: account_deletion_requests, applicant_profiles, application_handovers, applications, audit_events, evidence_files, imported_applications, mfa_recovery_codes, notifications, official_result_verifications, official_results, profile_documents, reviews, visa_info_versions)
+---
+erDiagram
+  roles {
+    tinyint role_id PK
+    varchar code UK
+  }
+  users {
+    bigint user_id PK
+    char public_id UK
+    tinyint role_id FK
+    varchar email UK
+    varchar password_hash
+    varchar display_name
+    datetime email_verified_at
+    datetime password_changed_at
+    varbinary mfa_secret_enc
+    varchar mfa_key_id
+    datetime mfa_enabled_at
+    bigint mfa_last_step
+    tinyint is_active
+    datetime created_at
+  }
+  user_sessions {
+    char session_id PK
+    bigint user_id FK
+    datetime created_at
+    datetime last_seen_at
+    datetime expires_at
+    datetime revoked_at
+    varchar user_agent
+  }
+  user_tokens {
+    bigint token_id PK
+    bigint user_id FK
+    varchar purpose
+    char token_hash UK
+    tinyint attempts
+    datetime created_at
+    datetime expires_at
+    datetime used_at
+  }
+  account_deletion_requests {
+    bigint request_id PK
+  }
+  applicant_profiles {
+    bigint user_id PK, FK
+  }
+  application_handovers {
+    bigint handover_id PK
+  }
+  applications {
+    bigint application_id PK
+  }
+  audit_events {
+    bigint event_id PK
+  }
+  evidence_files {
+    bigint file_id PK
+  }
+  imported_applications {
+    bigint import_id PK
+  }
+  mfa_recovery_codes {
+    bigint code_id PK
+  }
+  notifications {
+    bigint notification_id PK
+  }
+  official_result_verifications {
+    bigint verification_id PK
+  }
+  official_results {
+    bigint result_id PK
+  }
+  profile_documents {
+    bigint document_id PK
+  }
+  reviews {
+    bigint review_id PK
+  }
+  visa_info_versions {
+    bigint version_id PK
+  }
+  users |o--o{ account_deletion_requests : "decided_by (1–N)"
+  users ||--o{ account_deletion_requests : "user_id (1–N)"
+  users ||--o| applicant_profiles : "user_id (1–1)"
+  users ||--o{ application_handovers : "operator_id (1–N)"
+  users ||--o{ applications : "applicant_id (1–N)"
+  users |o--o{ applications : "assigned_operator_id (1–N)"
+  users |o--o{ audit_events : "actor_id (1–N)"
+  users ||--o{ evidence_files : "uploaded_by (1–N)"
+  users ||--o{ imported_applications : "applicant_id (1–N)"
+  users ||--o{ mfa_recovery_codes : "user_id (1–N)"
+  users ||--o{ notifications : "user_id (1–N)"
+  users ||--o{ official_result_verifications : "operator_id (1–N)"
+  users ||--o{ official_results : "recorded_by (1–N)"
+  users ||--o{ profile_documents : "user_id (1–N)"
+  users ||--o{ reviews : "operator_id (1–N)"
+  users ||--o{ user_sessions : "user_id (1–N)"
+  users ||--o{ user_tokens : "user_id (1–N)"
+  roles ||--o{ users : "role_id (1–N)"
+  users ||--o{ visa_info_versions : "created_by (1–N)"
+  users |o--o{ visa_info_versions : "published_by (1–N)"
+  users |o--o{ visa_info_versions : "verified_by (1–N)"

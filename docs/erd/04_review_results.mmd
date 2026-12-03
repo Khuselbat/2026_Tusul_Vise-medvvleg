@@ -1,0 +1,120 @@
+---
+title: Хяналт ба үр дүн (+ холбогдох: applications, imported_applications, users, visa_info_versions, visa_requirements)
+---
+erDiagram
+  reviews {
+    bigint review_id PK
+    bigint application_id FK
+    bigint operator_id FK
+    int review_no
+    varchar completeness
+    text comment
+    datetime reviewed_at
+  }
+  application_supplements {
+    bigint supplement_id PK
+    bigint application_id FK
+    int round_no
+    bigint review_id FK, UK
+    varchar status
+    text note
+    datetime created_at
+    datetime submitted_at
+  }
+  application_documents {
+    bigint document_id PK
+    bigint application_id FK
+    bigint version_id FK
+    bigint requirement_id FK
+    bigint supplement_id FK
+    varchar original_name
+    varchar storage_key UK
+    varchar mime_type
+    bigint size_bytes
+    char sha256
+    varchar scan_status
+    bigint source_profile_document_id
+    datetime scanned_at
+    datetime uploaded_at
+  }
+  evidence_files {
+    bigint file_id PK
+    varchar kind
+    bigint application_id FK
+    bigint import_id FK
+    bigint uploaded_by FK
+    varchar original_name
+    varchar storage_key UK
+    varchar mime_type
+    bigint size_bytes
+    char sha256
+    varchar scan_status
+    datetime scanned_at
+    datetime uploaded_at
+  }
+  application_handovers {
+    bigint handover_id PK
+    bigint application_id FK, UK
+    bigint operator_id FK
+    varchar authority
+    varchar official_ref
+    date delivered_on
+    bigint evidence_file_id FK, UK
+    text note
+    datetime recorded_at
+  }
+  official_results {
+    bigint result_id PK
+    bigint application_id FK
+    int entry_no
+    char idempotency_key
+    varchar outcome
+    date checked_on
+    varchar source
+    varchar source_url
+    bigint evidence_file_id FK, UK
+    bigint recorded_by FK
+    datetime recorded_at
+  }
+  official_result_verifications {
+    bigint verification_id PK
+    bigint result_id FK, UK
+    bigint operator_id FK
+    varchar verdict
+    text note
+    datetime verified_at
+  }
+  applications {
+    bigint application_id PK
+  }
+  imported_applications {
+    bigint import_id PK
+  }
+  users {
+    bigint user_id PK
+  }
+  visa_info_versions {
+    bigint version_id PK
+  }
+  visa_requirements {
+    bigint requirement_id PK
+  }
+  applications ||--o{ application_documents : "application_id (1–N)"
+  visa_requirements ||--o{ application_documents : "requirement_id (1–N)"
+  application_supplements |o--o{ application_documents : "supplement_id (1–N)"
+  visa_info_versions ||--o{ application_documents : "version_id (1–N)"
+  applications ||--o| application_handovers : "application_id (1–1)"
+  evidence_files ||--o| application_handovers : "evidence_file_id (1–1)"
+  users ||--o{ application_handovers : "operator_id (1–N)"
+  applications ||--o{ application_supplements : "application_id (1–N)"
+  reviews ||--o| application_supplements : "review_id (1–1)"
+  applications |o--o{ evidence_files : "application_id (1–N)"
+  imported_applications |o--o{ evidence_files : "import_id (1–N)"
+  users ||--o{ evidence_files : "uploaded_by (1–N)"
+  users ||--o{ official_result_verifications : "operator_id (1–N)"
+  official_results ||--o| official_result_verifications : "result_id (1–1)"
+  applications ||--o{ official_results : "application_id (1–N)"
+  evidence_files |o--o| official_results : "evidence_file_id (1–1)"
+  users ||--o{ official_results : "recorded_by (1–N)"
+  applications ||--o{ reviews : "application_id (1–N)"
+  users ||--o{ reviews : "operator_id (1–N)"
