@@ -62,12 +62,28 @@ Production build: `cd client && npm run build` → сервер `client/dist`-и
 
 ### Жишээ нэвтрэх эрх (`db:seed`)
 
-| Эрх | Имэйл | Нууц үг |
-|---|---|---|
-| Админ | admin@civiz.mn | Admin1234 |
-| Оператор | operator@civiz.mn | Operator1234 |
-| Оператор 2 | operator2@civiz.mn | Operator1234 |
-| Мэдүүлэгч | applicant@civiz.mn | Applicant1234 |
+| Эрх | Имэйл | Нууц үг | Нэвтэрсний дараа |
+|---|---|---|---|
+| Админ | admin@civiz.mn | Admin1234 | `/admin` |
+| Менежер | manager@civiz.mn | Manager1234 | `/manager` |
+| Оператор | operator@civiz.mn | Operator1234 | `/operator` |
+| Оператор 2 | operator2@civiz.mn | Operator1234 | `/operator` |
+| Мэдүүлэгч | applicant@civiz.mn | Applicant1234 | `/app` |
+
+Ажилтан (админ, менежер, оператор) анх нэвтрэхэд 2FA тохируулна (`MFA_REQUIRED=0` — зөвхөн dev).
+
+### Эрх ба үүрэг (тайлан fmt10 — 4 оролцогч)
+
+| Эрх | Цэс | Хийх зүйл | Хийхгүй зүйл |
+|---|---|---|---|
+| Зочин | Нүүр, визийн мэдээлэл, нэвтрэх, бүртгүүлэх | Нийтэлсэн мэдээлэл унших | — |
+| Мэдүүлэгч | Самбар, шинэ мэдүүлэг, архив, үр дүн, профайл | Өөрийн мэдүүлэг илгээх, архив, албан хариуны холбоос | Бусдын мэдээлэл (→ 404) |
+| Оператор | Ажлын жагсаалт, үнэлгээний түүх, профайл | Хуваарилагдсан мэдүүлгийн бүрдлийг “Бүрэн/Дутуу” үнэлэх | Хуваарилаагүй мэдүүлэг (→ 403), визийн шийдвэр |
+| Менежер | Самбар, визийн мэдээлэл, хуваарилалт, үйлдлийн бүртгэл, статистик, профайл | Мэдээллийн хувилбар, шаардлага, нийтлэх (BR-04, BR-12); идэвхтэй операторт хуваарилах (BR-11); audit унших | Анкет, хавсралт үзэх (BR-02); хэрэглэгч/улс/төрөл бүртгэх |
+| Админ | Самбар, улс, визийн төрөл, хэрэглэгчид, (устгах хүсэлт), профайл | Улс, визийн төрөл, ажилтны бүртгэл нэмэх/засах/устгах — холбоостой бол идэвхгүй болгох (BR-10) | Лавлахын агуулга засах, хуваарилах, анкет/хавсралт үзэх |
+
+Эрхийг сервер дээр шалгана (`requireRole` + эзэмшил/хуваарилалтын шалгалт) — цэс нуух нь хамгаалалт биш.
+Эрх × API матрицын тест: `server/test/roles.test.js`.
 
 Жишээ өгөгдөлд: БНСУ (идэвхтэй), C-3-9 ангиллын нийтэлсэн хувилбар (KVAC-ын эх сурвалж, 2026-10-30 шалгасан, 5 материал), D-2 ноорог, мэдүүлэгчийн 3 мэдүүлэг (бүрэн / хянаж буй / хуваарилаагүй). Бүх хувийн мэдээлэл зохиомол (таамаглал А3).
 
@@ -251,16 +267,32 @@ visa-system/
 | FR | UC | Хэрэгжүүлэлт | Тест |
 |---|---|---|---|
 | FR-01 Бүртгүүлэх | UC-01 | `POST /api/auth/register` — үргэлж APPLICANT, давхардсан имэйл 409 (BR-01), хагас бүртгэл үлдээхгүй (транзакц) | ✔ |
-| FR-02 Нэвтрэх | UC-02 | `POST /api/auth/login` — ерөнхий алдааны мэдэгдэл, оролдлогын хязгаар (15 мин/10), эрхээр /app, /operator, /admin | ✔ |
-| FR-03 Визийн мэдээлэл | UC-03 | `GET /api/visas`, `/api/visas/:versionId` — зөвхөн нийтэлсэн хувилбар, эх сурвалж, шалгасан огноо; бусад улс “Тун удахгүй” | ✔ |
-| FR-04 Анкет | UC-04 | `PUT /api/app/drafts/:id/form` — латин нэр, огнооны шалгалт (төрсөн ≤ өнөөдөр, гарах ≥ орох, паспорт хүчинтэй), паспорт AES-256-GCM | ✔ |
-| FR-05 Хавсралт | UC-04 | `POST /api/app/drafts/:id/documents` — PDF/JPG/PNG агуулгын байтаар шалгана, ≤10 MB, нийт ≤100 MB, SHA-256 | ✔ |
-| FR-06 Илгээх | UC-04 | `POST /api/app/drafts/:id/submit` — заавал талбар/хавсралт шалгана (422 + дутуу хэсэг), БНСУ-аас бусдыг хориглоно | ✔ |
-| FR-07 Архивлах | UC-04 | Нэг транзакцаар SUBMITTED + archived_at; idempotency (20 зэрэг хүсэлт → 1 мэдүүлэг); илгээснийг засахгүй | ✔ |
-| FR-08 Архив үзэх | UC-05 | `GET /api/app/applications` (шүүлт, хуудаслалт), `/:id`, файл үзэгч | ✔ |
-| FR-09 Албан хариу | UC-06 | `/app/official-result` — баталгаажсан HTTPS холбоос, гадаад сайтын сануулга, URL-д хувийн мэдээлэл дамжуулахгүй | — (гараар) |
-| FR-10 Бүрдэл хянах | UC-07 | `/api/operator/...` — зөвхөн хуваарилсан (бусад 403), Дутуу бол тайлбар заавал, үнэлгээ зөвхөн нэмэгдэнэ, зэрэгцээ 409 | ✔ |
-| FR-11 Лавлах шинэчлэх | UC-08 | `/api/admin/...` — хувилбарлалт, эх сурвалж/огноо/шаардлагагүй бол нийтлэхгүй, нийтэлснийг засахгүй (хуулж шинэ) | ✔ |
+| FR-02 Нэвтрэх | UC-01 | `POST /api/auth/login` — ерөнхий алдааны мэдэгдэл, оролдлогын хязгаар (15 мин/10), эрхээр /app, /operator, /manager, /admin | ✔ |
+| FR-03 Визийн мэдээлэл | UC-02 | `GET /api/visas`, `/api/visas/:versionId` — зөвхөн нийтэлсэн хувилбар, эх сурвалж, шалгасан огноо; бусад улс “Тун удахгүй” | ✔ |
+| FR-04 Анкет | UC-03 | `PUT /api/app/drafts/:id/form` — латин нэр, огнооны шалгалт (төрсөн ≤ өнөөдөр, гарах ≥ орох, паспорт хүчинтэй), паспорт AES-256-GCM | ✔ |
+| FR-05 Хавсралт | UC-03 | `POST /api/app/drafts/:id/documents` — PDF/JPG/PNG агуулгын байтаар шалгана, ≤10 MB, нийт ≤100 MB, SHA-256 | ✔ |
+| FR-06 Илгээх | UC-03 | `POST /api/app/drafts/:id/submit` — заавал талбар/хавсралт шалгана (422 + дутуу хэсэг), БНСУ-аас бусдыг хориглоно | ✔ |
+| FR-07 Архивлах | UC-03 | Нэг транзакцаар SUBMITTED + archived_at; idempotency (20 зэрэг хүсэлт → 1 мэдүүлэг); илгээснийг засахгүй | ✔ |
+| FR-08 Архив үзэх | UC-04 | `GET /api/app/applications` (шүүлт, хуудаслалт), `/:id`, файл үзэгч | ✔ |
+| FR-09 Албан хариу | UC-05 | `/app/official-result` — баталгаажсан HTTPS холбоос, гадаад сайтын сануулга, URL-д хувийн мэдээлэл дамжуулахгүй | — (гараар) |
+| FR-10 Бүрдэл хянах | UC-06 | `/api/operator/...` — зөвхөн хуваарилсан (бусад 403), Дутуу бол тайлбар заавал, үнэлгээ зөвхөн нэмэгдэнэ, зэрэгцээ 409 | ✔ |
+| FR-11 Лавлах шинэчлэх | UC-07 | `/api/manager/visa-types/:id/versions`, `/versions/:id`, `/requirements/:id` — менежер; эх байгууллага/холбоос/огноо/шаардлагагүй бол нийтлэхгүй, нийтэлснийг засахгүй (хуулж шинэ), `published_by` | ✔ |
+| FR-12 Хуваарилах | UC-08 | `/api/manager/assignments` — менежер; зөвхөн идэвхтэй операторт, зэрэгцээ/идэвхгүй → 409, `assigned_at`, audit | ✔ |
+| FR-13 Бүртгэл удирдах | UC-09 | `/api/admin/countries`, `/visa-types`, `/users` — давхардал 409, холбоостой бол устгахгүй, сүүлийн админ хамгаалалт, эрх солиход сесс хүчингүй | ✔ |
+
+### Юзкейс ↔ модуль (тайлан fmt10)
+
+| UC | Нэр | Сервер | Клиент |
+|---|---|---|---|
+| UC-01 | Бүртгүүлэх ба нэвтрэх | `routes/auth.js` | `pages/public/Login.jsx`, `Register.jsx`, `Mfa.jsx` |
+| UC-02 | Визийн мэдээллийг удирдах (унших) | `routes/public.js` | `pages/public/Visas.jsx`, `VisaDetail.jsx`, `OnePage.jsx` |
+| UC-03 | Визийн мэдүүлгийг удирдах | `routes/applicant.js` (drafts, submit) | `pages/app/NewForm.jsx`, `NewDocuments.jsx`, `NewConfirm.jsx`, `Submitted.jsx` |
+| UC-04 | Мэдүүлгийн архивыг удирдах | `routes/applicant.js` (applications), `routes/files.js` | `pages/app/Archive.jsx`, `ApplicationDetail.jsx` |
+| UC-05 | Албан хариуг удирдах | `countries.official_result_url`, `routes/officialResults.js` | `pages/app/OfficialResult.jsx` |
+| UC-06 | Мэдүүлгийн бүрдлийг удирдах | `routes/operator.js` | `pages/operator/*` |
+| UC-07 | Визийн лавлахыг удирдах | `routes/manager.js` (versions, requirements) | `pages/manager/VisaInfo.jsx`, `Versions.jsx`, `VersionEdit.jsx`, `Requirements.jsx` |
+| UC-08 | Мэдүүлгийн хуваарилалтыг удирдах | `routes/manager.js` (assignments, audit, dashboard), `routes/stats.js` | `pages/manager/Assignments.jsx`, `Audit.jsx`, `Dashboard.jsx`, `Stats.jsx` |
+| UC-09 | Системийн бүртгэлийг удирдах | `routes/admin.js` | `pages/admin/*` |
 
 ### Хамрах хүрээний боломжууд (тайлан бүлэг 4, Үе 1)
 
@@ -290,17 +322,39 @@ visa-system/
 | BR-01 нэг имэйл — нэг бүртгэл | `users.email` UNIQUE |
 | BR-02 өөрийн/хуваарилсан мэдүүлэг | `applicant.js` ownDraft, `operator.js` assignedApp, `files.js` |
 | BR-03 зөвхөн БНСУ | `countries.service_status` + `SUBMITTABLE_COUNTRIES=KR` |
-| BR-04 эх сурвалжгүй бол нийтлэхгүй | `admin.js` publish + `ck_versions_publish` CHECK |
+| BR-04 эх сурвалжгүй бол нийтлэхгүй | `manager.js` publish (эх байгууллага, холбоос, огноо) + `ck_versions_publish` CHECK |
 | BR-05 файл | `storage.js` detectType, multer limit, `ck_documents_*` CHECK |
 | BR-06 бүрдэл бүрэн үед л хүлээж авна | submit → 422 `missing[]` |
 | BR-07 нэг илгээлт — нэг дугаар | idempotency + `public_id` UNIQUE |
 | BR-08 дотоод дугаар ≠ албан дугаар | UI бүх газарт тэмдэглэнэ; албан хариуг порталаас |
 | BR-09 “Бүрэн/Дутуу” ≠ визийн шийдвэр | Виз зөвшөөрөх/татгалзах товч байхгүй; `ck_reviews_comment` |
+| BR-10 админ зөвхөн бүртгэл | `admin.js` — улс, төрөл, хэрэглэгч; холбоостой → 409, сүүлийн админ → 409 |
+| BR-11 зөвхөн менежер, идэвхтэй операторт хуваарилна | `manager.js` requireRole('MANAGER') + requireActiveOperator (409) + audit |
+| BR-12 лавлахыг зөвхөн менежер | `/api/manager/versions*` — админд 403 (`roles.test.js`) |
 
-### Дэлгэцүүд (Зураг 37–61)
+### Дэлгэцүүд (тайлан fmt10, бүлэг 41 — 26 дэлгэц)
 
-| # | Зам | # | Зам |
-|---|---|---|---|
+| # | Оролцогч | Зам | # | Оролцогч | Зам |
+|---|---|---|---|---|---|
+| 44 | Зочин | `/` | 57 | Мэдүүлэгч | `/app/official-result` |
+| 45 | Зочин | `/login` | 58 | Оператор | `/operator` |
+| 46 | Зочин | `/register` | 59 | Оператор | `/operator/applications/:id` |
+| 47 | Зочин | `/visas` | 60 | Оператор | `/operator/applications/:id/history` |
+| 48 | Зочин | `/visas/:versionId` | 61 | Админ | `/admin` |
+| 49 | Мэдүүлэгч | `/app` | 62 | Админ | `/admin/countries` |
+| 50 | Мэдүүлэгч | `/app/new` | 63 | Админ | `/admin/visa-types` |
+| 51 | Мэдүүлэгч | `/app/new/documents` | 64 | Менежер | `/manager/visa-types` → `/manager/visa-types/:id/versions/new`, `/manager/versions/:id` |
+| 52 | Мэдүүлэгч | `/app/new/confirm` | 65 | Менежер | `/manager/versions/:id/requirements` |
+| 53 | Мэдүүлэгч | `/app/submitted/:id` | 66 | Админ | `/admin/users` |
+| 54 | Мэдүүлэгч | `/app/applications` | 67 | Менежер | `/manager/assignments` |
+| 55 | Мэдүүлэгч | `/app/applications/:id` | 68 | Менежер | `/manager/audit` |
+| 56 | Мэдүүлэгч | `/app/profile` (ажилтанд `/operator/profile`, `/manager/profile`, `/admin/profile`) | 69 | Менежер | `/manager` |
+
+Тайлангаас гадуурх, өмнөх үеүдэд нэмсэн дэлгэцүүд (хэвээр): `/operator/history`, `/help`, `/manager/stats` (Үе 4, админаас
+менежерт шилжсэн), `/admin/deletion-requests` (Үе 3), `/login/mfa`, `/forgot-password`, `/reset-password`, `/verify-email` (Үе 2),
+`/app/imports*`, `/app/documents` (Үе 1, 6). Дэлгэрэнгүй: [docs/GAP.md](docs/GAP.md).
+
+---|---|---|---|
 | 37 | `/` | 50 | `/app/official-result` |
 | 38 | `/login` | 51 | `/operator` |
 | 39 | `/register` | 52 | `/operator/applications/:id` |
@@ -324,7 +378,7 @@ visa-system/
 ## 4. Мэдүүлгийн төлөв
 
 ```
-DRAFT ──submit──▶ SUBMITTED ──(админ хуваарилна)──▶ IN_REVIEW ──(оператор)──▶ INCOMPLETE ⇄ COMPLETE ──(оператор, нотолгоотой)──▶ DELIVERED
+DRAFT ──submit──▶ SUBMITTED ──(менежер хуваарилна)──▶ IN_REVIEW ──(оператор)──▶ INCOMPLETE ⇄ COMPLETE ──(оператор, нотолгоотой)──▶ DELIVERED
                                                          ▲                         │
                                                          └──(мэдүүлэгч нэмэлт багц)─┘
 ```
@@ -348,7 +402,6 @@ DRAFT ──submit──▶ SUBMITTED ──(админ хуваарилна)─
           GET /api/files/profile/:docId (зөвхөн эзэмшигч)
           POST /api/app/drafts/:id/autofill-documents · GET /api/app/drafts/:id/document-matches
 Имэйл     GET /api/admin/mail/status · POST /api/admin/mail/test (админы өөрийн хаяг руу)
-          PUT /api/admin/requirements/:id/document-types {typeCodes[]}
 Мэдүүлэгч GET  /api/app/dashboard
           POST /api/app/drafts   GET/DELETE /api/app/drafts/:id   PUT /api/app/drafts/:id/form
           POST /api/app/drafts/:id/documents   DELETE /api/app/drafts/:id/documents/:docId
@@ -366,14 +419,21 @@ DRAFT ──submit──▶ SUBMITTED ──(админ хуваарилна)─
           POST /api/operator/applications/:id/reviews   {completeness, comment, expectedReviewNo}
           POST /api/operator/applications/:id/handover   multipart {authority, officialRef, deliveredOn, note?, file}
           POST /api/operator/applications/:id/official-results/:entryNo/verification   {verdict: MATCHES|MISMATCH, note}
-Админ     GET  /api/admin/dashboard · /audit
-          CRUD /api/admin/countries · /visa-types · /visa-types/:id/versions · /versions/:id · /versions/:id/requirements · /requirements/:id
-          POST /api/admin/versions/:id/publish
-          GET/POST /api/admin/users   PUT /api/admin/users/:id/status   POST /api/admin/users/:id/mfa-reset
+Менежер   GET  /api/manager/dashboard · /audit?from&to&action&actor&page · /stats?period=week|month&count=
+  (UC-07) GET  /api/manager/visa-types   GET/POST /api/manager/visa-types/:id/versions {nameMn, description, sourceOrg, sourceUrl, verifiedAt | copyFromVersionId}
+          GET/PUT/DELETE /api/manager/versions/:id   POST /api/manager/versions/:id/publish
+          POST /api/manager/versions/:id/requirements   PUT/DELETE /api/manager/requirements/:id
+          PUT  /api/manager/requirements/:id/document-types {typeCodes[]}
+  (UC-08) GET  /api/manager/assignments?filter=unassigned|assigned|all&q
+          PUT  /api/manager/assignments/:publicId {operatorId, expectedOperatorId}   (зэрэгцээ/идэвхгүй оператор → 409)
+          PUT  /api/manager/assignments {operatorId, items:[{publicId, expectedOperatorId}]}   (олноор, бүгд эсвэл юу ч биш)
+Админ     GET  /api/admin/dashboard   (зөвхөн бүртгэлийн нэгтгэл)
+  (UC-09) GET/POST /api/admin/countries   PUT/DELETE /api/admin/countries/:id
+          GET/POST /api/admin/visa-types  PUT/DELETE /api/admin/visa-types/:id   (хувилбартай → 409, идэвхгүй болгоно)
+          GET/POST /api/admin/users   PUT /api/admin/users/:id {name, role}   PUT /api/admin/users/:id/status {isActive}
+          POST /api/admin/users/:id/mfa-reset
           GET  /api/admin/deletion-requests?status=   POST /api/admin/deletion-requests/:id/approve · reject {note}
-          GET  /api/admin/assignments?filter&q   PUT /api/admin/assignments/:publicId {operatorId, expectedOperatorId}
-          PUT  /api/admin/assignments {operatorId, items:[{publicId, expectedOperatorId}]}   (олноор)
-          GET  /api/admin/stats?period=week|month&count=
+          GET  /api/admin/mail/status · POST /api/admin/mail/test
 ```
 Өөрчлөх хүсэлт бүр `X-Requested-With: civiz` толгойтой байна (CSRF хамгаалалт).
 

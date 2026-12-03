@@ -160,3 +160,18 @@ Brief: `docs/design/` (mockup-home.png, mockup-hero.png, mockup-home.html), бр
 ### Дараагийн үе — Phase C (зочны нүүр)
 Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт, хэсгүүдийг шинэ бүрэлдэхүүнээр; “өмнө/дараа” зургийг
 `docs/screenshots/redesign/after/`-д. Текстийн үнэн байдлын дүрэм (BRAND.md §6) мөрдөнө.
+
+## Менежер эрх — тайлантай нийцүүлэх (2026-12-03, салбар `feat/manager-role-report-sync`)
+
+Эх баримт: `docs/report.docx` (fmt5) + даалгавар (fmt10, 9 UC). Зөрүү, нээлттэй асуулт: [GAP.md](GAP.md); шийдвэр D-99–D-103.
+
+* Migration **014**: `MANAGER` эрх, `visa_info_versions.source_org`/`published_by`, `applications.assigned_at`.
+* Сервер: `routes/manager.js` (UC-07 лавлах, UC-08 хуваарилалт, audit, самбар) + `stats.js` → `/api/manager`;
+  `routes/admin.js` зөвхөн UC-09 (улс, төрөл, ажилтан засах/устгах). Идэвхгүй оператор → 409.
+* Клиент: `/manager*` дэлгэцүүд (`pages/manager/`), менежерийн цэс; админы цэс/самбараас хуваарилалт, лавлах, бүртгэл хасав;
+  хэрэглэгчийн хуудаст MANAGER эрх, нэр/эрх засах; визийн төрөл устгах; эх байгууллагын талбар.
+* Тест: `server/test/roles.test.js` (эрхийн матриц, UC-01/07/08/09 A/E салаа); хуучин тестүүдийг менежерт шилжүүлэв; E2E (a11y-д менежерийн 7 дэлгэц).
+* Seed: `manager@civiz.mn` / `Manager1234`.
+
+Дараагийн алхам: `npm run docs:screenshots` (гарын авлагын зургийг менежерийн цэстэй дахин авах), fmt10 тайлан ирвэл GAP.md §5-ыг тулгах,
+дараа нь Phase C (зочны нүүр).
