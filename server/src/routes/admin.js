@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { query, one, tx } from '../db.js';
 import { wrap, parse, notFound, conflict, badRequest } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
+import { loadCards } from '../lib/cards.js';
 import { requireRole, revokeSessions } from '../middleware/auth.js';
 import { passwordSchema } from './auth.js';
 
@@ -33,18 +34,29 @@ const idParam = (v) => {
 r.get(
   '/dashboard',
   wrap(async (_req, res) => {
-    const [countries, types, users] = await Promise.all([
-      query('SELECT service_status, COUNT(*) AS n FROM countries GROUP BY service_status'),
-      one('SELECT COUNT(*) AS n, SUM(is_active) AS active FROM visa_types'),
-      query('SELECT r.code, u.is_active, COUNT(*) AS n FROM users u JOIN roles r ON r.role_id = u.role_id GROUP BY r.code, u.is_active'),
-    ]);
-    const usersBy = {};
-    for (const u of users) usersBy[u.code] = (usersBy[u.code] || 0) + (u.is_active ? Number(u.n) : 0);
-    res.json({
-      countries: Object.fromEntries(countries.map((c) => [c.service_status, Number(c.n)])),
-      visaTypes: { total: Number(types.n || 0), active: Number(types.active || 0) },
-      activeUsers: usersBy,
-    });
+    res.json(
+      await loadCards({
+        countries: async () =>
+          Object.fromEntries(
+            (await query('SELECT service_status, COUNT(*) AS n FROM countries GROUP BY service_status')).map((c) => [
+              c.service_status,
+              Number(c.n),
+            ]),
+          ),
+        visaTypes: async () => {
+          const t = await one('SELECT COUNT(*) AS n, SUM(is_active) AS active FROM visa_types');
+          return { total: Number(t.n || 0), active: Number(t.active || 0) };
+        },
+        activeUsers: async () => {
+          const by = {};
+          for (const u of await query(
+            'SELECT r.code, COUNT(*) AS n FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.is_active = 1 GROUP BY r.code',
+          ))
+            by[u.code] = Number(u.n);
+          return by;
+        },
+      }),
+    );
   }),
 );
 

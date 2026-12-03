@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Badge, fmtBytes, fmtDate, fmtDateTime, DL } from './ui.jsx';
+import { Modal, Badge, fmtBytes, fmtDate, fmtDateTime, DL, Alert } from './ui.jsx';
 
 /** Хамгаалалттай файл үзэгч (Зураг 48/52): PDF-ийг нээх, зураг томруулах, татах */
 import { t } from '../i18n.js';
@@ -246,5 +246,18 @@ export function FileOpenButton({ doc, onOpen, label }) {
       </button>{' '}
       <ScanBadge status={doc.scanStatus} />
     </>
+  );
+}
+
+/** Самбарын карт: тухайн картын уншилтын алдааг картан дотор харуулна (Зураг 61, 69), бусад карт хэвээр. */
+export function CardValue({ error, onRetry, children }) {
+  if (!error) return children;
+  return (
+    <Alert tone="danger">
+      {t(error)}{' '}
+      <button type="button" className="btn-link" onClick={onRetry}>
+        {t('Дахин оролдох')}
+      </button>
+    </Alert>
   );
 }

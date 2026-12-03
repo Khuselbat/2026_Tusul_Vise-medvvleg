@@ -2775,7 +2775,8 @@ select option {
   background: var(--hover);
   color: var(--ink);
 }
-.tab[aria-selected='true'] {
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
   background: var(--card);
   border-color: var(--line-strong);
   color: var(--primary);
@@ -2790,6 +2791,17 @@ select option {
   font-size: 12px;
   line-height: 20px;
   text-align: center;
+}
+
+/* UC-01 нэвтрэх ↔ бүртгүүлэх шилжүүлэгч — картын бүтэн өргөн, хоёр тэнцүү хэсэг */
+.auth-switch {
+  display: flex;
+  width: 100%;
+}
+.auth-switch .tab {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /* ── Accordion (ui.jsx <Accordion>, нүүрний FAQ) ── */

@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import { Page, Card, useAsync, ErrorBox, Skeleton, LinkButton } from '../../components/ui.jsx';
+import { CardValue } from '../../components/shared.jsx';
 
-// Зураг 61 Админы хянах самбар — зөвхөн бүртгэлийн нэгтгэл (UC-09); мэдүүлэг, хувийн анкет/файл нээх холбоосгүй
+// Зураг 61 Админы хянах самбар — зөвхөн бүртгэлийн нэгтгэл (UC-09); мэдүүлэг, хувийн анкет/файл нээх холбоосгүй.
+// Уншилтын алдаа тус бүрийн карт дээр; хоосон системд 0.
 import { t } from '../../i18n.js';
 import MailCheck from '../../components/MailCheck.jsx';
 export default function AdminDashboard() {
   const { data: d, error, loading, reload } = useAsync(() => api.get('/api/admin/dashboard'), []);
   const n = (x) => x ?? 0;
+  const err = (k) => d?.errors?.[k];
   return (
     <Page
       crumb={[{ label: t('Админ') }]}
@@ -31,26 +34,32 @@ export default function AdminDashboard() {
             <div className="grid grid-3">
               <Card>
                 <h2>{t('Улс')}</h2>
-                <p className="mb0">
-                  {t('Идэвхтэй:')} <strong>{n(d.countries.ACTIVE)}</strong> {t('· Тун удахгүй:')}{' '}
-                  <strong>{n(d.countries.COMING_SOON)}</strong> {t('· Хаалттай:')} <strong>{n(d.countries.DISABLED)}</strong>
-                </p>
+                <CardValue error={err('countries')} onRetry={reload}>
+                  <p className="mb0">
+                    {t('Идэвхтэй:')} <strong>{n(d.countries?.ACTIVE)}</strong> {t('· Тун удахгүй:')}{' '}
+                    <strong>{n(d.countries?.COMING_SOON)}</strong> {t('· Хаалттай:')} <strong>{n(d.countries?.DISABLED)}</strong>
+                  </p>
+                </CardValue>
                 <Link to="/admin/countries">{t('Удирдах →')}</Link>
               </Card>
               <Card>
                 <h2>{t('Визийн төрөл')}</h2>
-                <p className="mb0">
-                  {t('Төрөл:')} <strong>{d.visaTypes.total}</strong> {t('(идэвхтэй')} {d.visaTypes.active})
-                </p>
+                <CardValue error={err('visaTypes')} onRetry={reload}>
+                  <p className="mb0">
+                    {t('Төрөл:')} <strong>{n(d.visaTypes?.total)}</strong> {t('(идэвхтэй')} {n(d.visaTypes?.active)})
+                  </p>
+                </CardValue>
                 <Link to="/admin/visa-types">{t('Удирдах →')}</Link>
               </Card>
               <Card>
                 <h2>{t('Идэвхтэй хэрэглэгч')}</h2>
-                <p className="mb0">
-                  {t('Мэдүүлэгч:')} <strong>{n(d.activeUsers.APPLICANT)}</strong> {t('· Оператор:')}{' '}
-                  <strong>{n(d.activeUsers.OPERATOR)}</strong> {t('· Менежер:')} <strong>{n(d.activeUsers.MANAGER)}</strong> {t('· Админ:')}{' '}
-                  <strong>{n(d.activeUsers.ADMIN)}</strong>
-                </p>
+                <CardValue error={err('activeUsers')} onRetry={reload}>
+                  <p className="mb0">
+                    {t('Мэдүүлэгч:')} <strong>{n(d.activeUsers?.APPLICANT)}</strong> {t('· Оператор:')}{' '}
+                    <strong>{n(d.activeUsers?.OPERATOR)}</strong> {t('· Менежер:')} <strong>{n(d.activeUsers?.MANAGER)}</strong>{' '}
+                    {t('· Админ:')} <strong>{n(d.activeUsers?.ADMIN)}</strong>
+                  </p>
+                </CardValue>
                 <Link to="/admin/users">{t('Удирдах →')}</Link>
               </Card>
             </div>

@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page, Card, Field, Button, Alert } from '../../components/ui.jsx';
 import { useAuth, HOME_BY_ROLE } from '../../auth.jsx';
 
-// Зураг 38 Системд нэвтрэх — эрхээр нь /app, /operator, /admin руу
+// UC-01 Бүртгүүлэх ба нэвтрэх — Зураг 45 Системд нэвтрэх: эрхээр нь /app, /operator, /manager, /admin руу
 import { t } from '../../i18n.js';
+import AuthSwitch from '../../components/AuthSwitch.jsx';
 export default function Login() {
   const { user, login } = useAuth();
   const [sp] = useSearchParams();
@@ -56,9 +57,10 @@ export default function Login() {
         },
       ]}
       title={t('Системд нэвтрэх')}
-      subtitle={t('Мэдүүлэгч, оператор, админ нэг хуудсаар нэвтэрнэ')}
+      subtitle={t('Мэдүүлэгч, оператор, менежер, админ нэг хуудсаар нэвтэрнэ')}
     >
       <Card className="auth-card">
+        <AuthSwitch mode="login" />
         {sp.get('registered') && (
           <Alert tone="ok">{t('Бүртгэл амжилттай үүслээ. Имэйлээр ирсэн холбоосоор хаягаа баталгаажуулаад нэвтэрнэ үү.')}</Alert>
         )}
@@ -103,10 +105,10 @@ export default function Login() {
             <Button type="submit" loading={busy}>
               {t('Нэвтрэх')}
             </Button>
-            <Link className="btn btn-ghost" to="/register">
-              {t('Бүртгүүлэх')}
-            </Link>
           </div>
+          <p className="small mb0">
+            {t('Бүртгэлгүй юу?')} <Link to="/register">{t('Бүртгүүлэх')}</Link>
+          </p>
           <Link className="small" to="/forgot-password">
             {t('Нууц үгээ мартсан уу?')}
           </Link>

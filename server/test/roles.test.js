@@ -4,6 +4,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, client, login, DEMO, newApplicant, submitApplication, assign } from './helpers.js';
 import { one, query, pool } from '../src/db.js';
+import { loadCards } from '../src/lib/cards.js';
 
 let app, ids, admin, manager, op, me, ref, docId;
 before(async () => {
@@ -206,6 +207,21 @@ describe('UC-08 Мэдүүлгийн хуваарилалтыг удирдах (
         ['APP_REASSIGN', ids.managerId],
       ],
     );
+  });
+
+  test('самбар: уншилтын алдаа тус бүрийн карт дээр (бусад карт хэвээр)', async () => {
+    const d = await loadCards({
+      ok: async () => 3,
+      bad: async () => {
+        throw new Error('db down: secret detail');
+      },
+    });
+    assert.equal(d.ok, 3);
+    assert.equal(d.bad, null);
+    assert.equal(d.errors.bad, 'Уншиж чадсангүй. Дахин оролдоно уу.');
+    assert.ok(!JSON.stringify(d).includes('secret detail'));
+    const m = (await manager.get('/api/manager/dashboard')).body;
+    assert.deepEqual(m.errors, {});
   });
 
   test('менежерийн самбар: нэгтгэл тоо', async () => {

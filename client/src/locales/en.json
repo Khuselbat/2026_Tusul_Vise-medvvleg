@@ -1252,5 +1252,10 @@
   "Мэдүүлэгчийн бүртгэлийг энд засахгүй.": "Applicant accounts cannot be edited here.",
   "OPERATOR, MANAGER эсвэл ADMIN эрх сонгоно уу.": "Choose OPERATOR, MANAGER or ADMIN.",
   "Сонгосон оператор идэвхгүй болсон байна. Жагсаалтыг дахин уншина уу.": "The selected operator is no longer active. Reload the list.",
-  "Эх байгууллага заавал.": "Source organization is required."
+  "Эх байгууллага заавал.": "Source organization is required.",
+  "Уншиж чадсангүй. Дахин оролдоно уу.": "Could not load. Please try again.",
+  "Нэвтрэх эсвэл бүртгүүлэх": "Sign in or register",
+  "Бүртгэлгүй юу?": "No account?",
+  "Бүртгэлтэй юу?": "Already registered?",
+  "Мэдүүлэгч, оператор, менежер, админ нэг хуудсаар нэвтэрнэ": "Applicants, operators, managers and admins sign in here"
 }

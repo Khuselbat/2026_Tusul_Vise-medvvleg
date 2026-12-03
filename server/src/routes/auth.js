@@ -15,6 +15,13 @@ import { createToken, findToken, markUsed, sha256 } from '../lib/tokens.js';
 import { generateSecret, otpauthUrl, verifyCode } from '../lib/totp.js';
 import { issueSession, clearSession, requireAuth, revokeSessions, cookieOptions, STAFF_ROLES } from '../middleware/auth.js';
 
+/**
+ * UC-01 Бүртгүүлэх ба нэвтрэх (тайлан fmt10 — нэг юзкейс, FR-01, FR-02; BR-01; NFR-02).
+ * Энэ модуль бүтэн юзкейсийг хариуцна:
+ *  - бүртгэл (зөвхөн APPLICANT, давхардсан имэйл → 409, имэйл баталгаажуулалт);
+ *  - нэвтрэлт (4 эрх; ерөнхий алдаа, оролдлогын хязгаар, ажилтанд 2FA, сесс; эрхээр чиглүүлэхийг клиент HOME_BY_ROLE-оор);
+ *  - холбогдох дэд урсгал: гарах, нууц үг сэргээх/солих, 2FA бүртгэл, сессүүд.
+ */
 const r = Router();
 const MFA_COOKIE = 'civiz_mfa';
 const MFA_TTL_MIN = 10;
@@ -87,7 +94,7 @@ const USER_SELECT = `SELECT u.user_id, u.public_id, u.email, u.password_hash, u.
        u.mfa_secret_enc, u.mfa_key_id, u.mfa_enabled_at, u.mfa_last_step, r.code AS role
   FROM users u JOIN roles r ON r.role_id = u.role_id`;
 
-// ───────────── UC-01 Бүртгүүлэх — үргэлж APPLICANT; имэйл баталгаажуулах холбоос илгээнэ ─────────────
+// ───────────── UC-01 Бүртгүүлэх ба нэвтрэх (бүртгэл) — үргэлж APPLICANT; имэйл баталгаажуулах холбоос илгээнэ ─────────────
 r.post(
   '/register',
   wrap(async (req, res) => {
@@ -122,7 +129,7 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Нууц үгээ оруулна уу.').max(256),
 });
 
-// ───────────── UC-02 Нэвтрэх. Ажилтан бол 2FA (TOTP) — сесс зөвхөн код зөвшөөрөгдсөний дараа ─────────────
+// ───────────── UC-01 Бүртгүүлэх ба нэвтрэх (нэвтрэлт). Ажилтан бол 2FA (TOTP) — сесс зөвхөн код зөвшөөрөгдсөний дараа ─────────────
 r.post(
   '/login',
   loginLimiter,

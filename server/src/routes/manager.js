@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { query, one, tx } from '../db.js';
 import { wrap, parse, notFound, conflict, badRequest } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
+import { loadCards } from '../lib/cards.js';
 import { STATUS_LABEL } from '../lib/visa.js';
 import { requireRole } from '../middleware/auth.js';
 import { notify, kickMailer } from '../lib/notify.js';
@@ -35,22 +36,25 @@ const idParam = (v) => {
 r.get(
   '/dashboard',
   wrap(async (_req, res) => {
-    const [unassigned, assigned, versions, operators, audits] = await Promise.all([
-      one("SELECT COUNT(*) AS n FROM applications WHERE status <> 'DRAFT' AND assigned_operator_id IS NULL"),
-      one(
-        "SELECT COUNT(*) AS n FROM applications WHERE status IN ('SUBMITTED','IN_REVIEW','INCOMPLETE') AND assigned_operator_id IS NOT NULL",
-      ),
-      one('SELECT SUM(published_at IS NOT NULL) AS published, SUM(published_at IS NULL) AS drafts FROM visa_info_versions'),
-      one("SELECT COUNT(*) AS n FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.code = 'OPERATOR' AND u.is_active = 1"),
-      one('SELECT COUNT(*) AS n FROM audit_events WHERE occurred_at >= CURRENT_TIMESTAMP(6) - INTERVAL 7 DAY'),
-    ]);
-    res.json({
-      unassigned: Number(unassigned.n),
-      assignedOpen: Number(assigned.n),
-      versions: { published: Number(versions.published || 0), drafts: Number(versions.drafts || 0) },
-      activeOperators: Number(operators.n),
-      auditLast7Days: Number(audits.n),
-    });
+    const count = async (sql) => Number((await one(sql)).n);
+    res.json(
+      await loadCards({
+        unassigned: () => count("SELECT COUNT(*) AS n FROM applications WHERE status <> 'DRAFT' AND assigned_operator_id IS NULL"),
+        assignedOpen: () =>
+          count(
+            "SELECT COUNT(*) AS n FROM applications WHERE status IN ('SUBMITTED','IN_REVIEW','INCOMPLETE') AND assigned_operator_id IS NOT NULL",
+          ),
+        versions: async () => {
+          const v = await one(
+            'SELECT SUM(published_at IS NOT NULL) AS published, SUM(published_at IS NULL) AS drafts FROM visa_info_versions',
+          );
+          return { published: Number(v.published || 0), drafts: Number(v.drafts || 0) };
+        },
+        activeOperators: () =>
+          count("SELECT COUNT(*) AS n FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.code = 'OPERATOR' AND u.is_active = 1"),
+        auditLast7Days: () => count('SELECT COUNT(*) AS n FROM audit_events WHERE occurred_at >= CURRENT_TIMESTAMP(6) - INTERVAL 7 DAY'),
+      }),
+    );
   }),
 );
 
