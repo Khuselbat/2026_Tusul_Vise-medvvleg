@@ -11,6 +11,7 @@ export const DEMO = {
   admin: { email: 'admin@civiz.mn', password: 'Admin1234', name: 'Системийн админ' },
   operator: { email: 'operator@civiz.mn', password: 'Operator1234', name: 'Оператор Сараа' },
   operator2: { email: 'operator2@civiz.mn', password: 'Operator1234', name: 'Оператор Тэмүүлэн' },
+  manager: { email: 'manager@civiz.mn', password: 'Manager1234', name: 'Менежер Номин' },
   applicant: { email: 'applicant@civiz.mn', password: 'Applicant1234', name: 'Бат Болд' },
 };
 
@@ -105,6 +106,7 @@ export async function seed({ withDemoApplications = true, rounds = config.isTest
     const adminId = await mkUser(DEMO.admin, 'ADMIN');
     const opId = await mkUser(DEMO.operator, 'OPERATOR');
     await mkUser(DEMO.operator2, 'OPERATOR');
+    const managerId = await mkUser(DEMO.manager, 'MANAGER');
     const applicantId = await mkUser(DEMO.applicant, 'APPLICANT');
 
     // Эхний хувилбарт зөвхөн БНСУ идэвхтэй. Бусад улсын нэрийг баталгаажуулсны дараа админ нэмнэ.
@@ -120,17 +122,19 @@ export async function seed({ withDemoApplications = true, rounds = config.isTest
     const c39 = (await q('INSERT INTO visa_types (country_id, code, is_active) VALUES (?,?,1)', [kr, 'C-3-9'])).insertId;
     const v1 = (
       await q(
-        `INSERT INTO visa_info_versions (visa_type_id, version_no, name_mn, description, source_url, verified_at, verified_by, created_by, published_at)
-       VALUES (?,?,?,?,?,?,?,?, CURRENT_TIMESTAMP(6))`,
+        `INSERT INTO visa_info_versions (visa_type_id, version_no, name_mn, description, source_org, source_url, verified_at, verified_by, created_by, published_at, published_by)
+       VALUES (?,?,?,?,?,?,?,?,?, CURRENT_TIMESTAMP(6), ?)`,
         [
           c39,
           1,
           'Богино хугацааны аялал жуулчлал (C-3-9)',
           'Богино хугацаагаар аялал жуулчлалын зорилгоор зорчих иргэдэд зориулсан ангилал. Материалын жагсаалтыг KVAC-ын нийтэд нээлттэй баримтад үндэслэв; ЭСЯ-ны шинэ журамтай тулгаж, мэдүүлэг өгөхийн өмнө дахин шалгана уу. Хураамж, шийдвэрлэх хугацааг тогтмол утгаар заахгүй — албан ёсны мэдэгдлийг үзнэ үү.',
+          'KVAC Mongolia (Korea Visa Application Center)',
           C39_SOURCE,
           '2026-10-30',
-          adminId,
-          adminId,
+          managerId,
+          managerId,
+          managerId,
         ],
       )
     ).insertId;
@@ -157,23 +161,23 @@ export async function seed({ withDemoApplications = true, rounds = config.isTest
       for (const t of types) await q('INSERT INTO requirement_document_types (requirement_id, type_code) VALUES (?, ?)', [reqIds[code], t]);
     }
 
-    // Админы ноорог хувилбарын жишээ (нийтлэгдээгүй тул зочинд харагдахгүй)
+    // Менежерийн ноорог хувилбарын жишээ (нийтлэгдээгүй тул зочинд харагдахгүй)
     const d2 = (await q('INSERT INTO visa_types (country_id, code, is_active) VALUES (?,?,0)', [kr, 'D-2'])).insertId;
     await q('INSERT INTO visa_info_versions (visa_type_id, version_no, name_mn, description, created_by) VALUES (?,?,?,?,?)', [
       d2,
       1,
       'Суралцах (D-2) — ноорог',
       'Шаардлагыг баталгаажуулж байна.',
-      adminId,
+      managerId,
     ]);
 
     if (withDemoApplications) {
       const mkApp = async (ref, status, daysAgo, operator) => {
         const id = (
           await q(
-            `INSERT INTO applications (public_id, applicant_id, assigned_operator_id, version_id, idempotency_key, status, created_at, submitted_at, archived_at)
-           VALUES (?,?,?,?,?,?, NOW(6) - INTERVAL ? DAY, NOW(6) - INTERVAL ? DAY, NOW(6) - INTERVAL ? DAY)`,
-            [ref, applicantId, operator, v1, crypto.randomUUID(), status, daysAgo, daysAgo, daysAgo],
+            `INSERT INTO applications (public_id, applicant_id, assigned_operator_id, assigned_at, version_id, idempotency_key, status, created_at, submitted_at, archived_at)
+           VALUES (?,?,?, IF(? IS NULL, NULL, NOW(6) - INTERVAL ? DAY),?,?,?, NOW(6) - INTERVAL ? DAY, NOW(6) - INTERVAL ? DAY, NOW(6) - INTERVAL ? DAY)`,
+            [ref, applicantId, operator, operator, daysAgo, v1, crypto.randomUUID(), status, daysAgo, daysAgo, daysAgo],
           )
         ).insertId;
         const enc = encryptPassport('E1234567');
@@ -231,7 +235,7 @@ export async function seed({ withDemoApplications = true, rounds = config.isTest
       await mkApp('KR-20261109-DEMO03', 'SUBMITTED', 2, null);
     }
     await conn.commit();
-    return { adminId, opId, applicantId, versionId: v1, reqIds };
+    return { adminId, managerId, opId, applicantId, versionId: v1, reqIds };
   } catch (e) {
     await conn.rollback();
     throw e;

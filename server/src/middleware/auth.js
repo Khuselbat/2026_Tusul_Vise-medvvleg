@@ -116,4 +116,4 @@ export const requireRole =
     next();
   };
 
-export const STAFF_ROLES = ['OPERATOR', 'ADMIN'];
+export const STAFF_ROLES = ['OPERATOR', 'MANAGER', 'ADMIN'];

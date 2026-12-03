@@ -14,6 +14,7 @@ import applicantRoutes from './routes/applicant.js';
 import fileRoutes from './routes/files.js';
 import operatorRoutes from './routes/operator.js';
 import adminRoutes from './routes/admin.js';
+import managerRoutes from './routes/manager.js';
 import supplementRoutes from './routes/supplements.js';
 import officialResultRoutes from './routes/officialResults.js';
 import importRoutes from './routes/imports.js';
@@ -98,10 +99,11 @@ export function createApp({ logger = defaultLogger } = {}) {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/app', privacyRoutes);
   app.use('/api/admin', privacyAdminRoutes);
-  app.use('/api/admin', statsRoutes);
+  app.use('/api/manager', statsRoutes);
   app.use('/api/admin', adminMailRoutes);
   app.use('/api/files', fileRoutes);
   app.use('/api/operator', operatorRoutes);
+  app.use('/api/manager', managerRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api', (_req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API олдсонгүй.' } }));
 

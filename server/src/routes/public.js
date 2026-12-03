@@ -43,7 +43,7 @@ r.get(
       params.push(like, like, like);
     }
     const rows = await query(
-      `SELECT v.version_id, v.version_no, v.name_mn, v.description, v.verified_at, v.published_at, v.source_url,
+      `SELECT v.version_id, v.version_no, v.name_mn, v.description, v.verified_at, v.published_at, v.source_org, v.source_url,
             t.visa_type_id, t.code, t.is_active AS type_active, c.iso_code, c.name_mn AS country_name, c.service_status,
             ${LATEST_PUBLISHED} AS latest_no,
             (SELECT COUNT(*) FROM visa_requirements q WHERE q.version_id = v.version_id) AS req_count
@@ -64,6 +64,7 @@ r.get(
         country: { iso: v.iso_code, name: v.country_name, status: v.service_status },
         verifiedAt: v.verified_at,
         publishedAt: v.published_at,
+        sourceOrg: v.source_org,
         sourceUrl: v.source_url,
         requirementCount: v.req_count,
         canApply: canApply(v),
@@ -100,6 +101,7 @@ r.get(
         code: v.code,
         name: v.name_mn,
         description: v.description,
+        sourceOrg: v.source_org,
         sourceUrl: v.source_url,
         verifiedAt: v.verified_at,
         publishedAt: v.published_at,
