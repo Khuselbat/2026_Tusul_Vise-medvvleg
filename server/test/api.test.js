@@ -218,17 +218,19 @@ describe('UC-04 Мэдүүлэг илгээх', () => {
 
   test('BR-03 / UC-04 E1: идэвхгүй улсын мэдүүлгийг хориглоно', async () => {
     const admin = await login(DEMO.admin);
+    const manager = await login(DEMO.manager);
     const cid = (await admin.post('/api/admin/countries', { isoCode: 'JP', nameMn: 'Япон', serviceStatus: 'COMING_SOON' })).body.id;
     const tid = (await admin.post('/api/admin/visa-types', { countryId: cid, code: 'TOUR', isActive: true })).body.id;
     const vid = (
-      await admin.post(`/api/admin/visa-types/${tid}/versions`, {
+      await manager.post(`/api/manager/visa-types/${tid}/versions`, {
         nameMn: 'Аялал',
+        sourceOrg: 'Japan MOFA',
         sourceUrl: 'https://example.org/jp',
         verifiedAt: '2026-10-30',
       })
     ).body.id;
-    await admin.post(`/api/admin/versions/${vid}/requirements`, { code: 'P', title: 'Паспорт', isRequired: true });
-    await admin.post(`/api/admin/versions/${vid}/publish`).expect(200);
+    await manager.post(`/api/manager/versions/${vid}/requirements`, { code: 'P', title: 'Паспорт', isRequired: true });
+    await manager.post(`/api/manager/versions/${vid}/publish`).expect(200);
     const r = await c.post('/api/app/drafts', { versionId: vid, idempotencyKey: crypto.randomUUID() });
     assert.equal(r.status, 403);
     // ACTIVE болгосон ч SUBMITTABLE_COUNTRIES-д байхгүй тул хаалттай хэвээр
@@ -328,21 +330,22 @@ describe('UC-07 Операторын бүрдлийн хяналт', () => {
 describe('UC-08 Админ: лавлах, хэрэглэгч, хуваарилалт', () => {
   test('FR-11/BR-04: эх сурвалжгүй хувилбарыг нийтлэхгүй; нийтэлсэнийг засахгүй', async () => {
     const admin = await login(DEMO.admin);
+    const manager = await login(DEMO.manager);
     const t = await one("SELECT visa_type_id FROM visa_types WHERE code='C-3-9'");
-    const nv = await admin.post(`/api/admin/visa-types/${t.visa_type_id}/versions`, { nameMn: 'Шинэ хувилбар' });
+    const nv = await manager.post(`/api/manager/visa-types/${t.visa_type_id}/versions`, { nameMn: 'Шинэ хувилбар' });
     assert.equal(nv.status, 201);
     assert.equal(nv.body.versionNo, 2);
-    const pub = await admin.post(`/api/admin/versions/${nv.body.id}/publish`);
+    const pub = await manager.post(`/api/manager/versions/${nv.body.id}/publish`);
     assert.equal(pub.status, 400);
     assert.ok(pub.body.error.fields.sourceUrl && pub.body.error.fields.verifiedAt && pub.body.error.fields.requirements);
-    assert.equal((await admin.put(`/api/admin/versions/${ids.versionId}`, { nameMn: 'Засвар' })).status, 409);
+    assert.equal((await manager.put(`/api/manager/versions/${ids.versionId}`, { nameMn: 'Засвар' })).status, 409);
     assert.equal(
-      (await admin.post(`/api/admin/versions/${ids.versionId}/requirements`, { code: 'X', title: 'XX', isRequired: true })).status,
+      (await manager.post(`/api/manager/versions/${ids.versionId}/requirements`, { code: 'X', title: 'XX', isRequired: true })).status,
       409,
     );
-    const copy = await admin.post(`/api/admin/visa-types/${t.visa_type_id}/versions`, { copyFromVersionId: ids.versionId });
+    const copy = await manager.post(`/api/manager/visa-types/${t.visa_type_id}/versions`, { copyFromVersionId: ids.versionId });
     assert.equal(copy.body.versionNo, 3);
-    const v = await admin.get(`/api/admin/versions/${copy.body.id}`);
+    const v = await manager.get(`/api/manager/versions/${copy.body.id}`);
     assert.equal(v.body.requirements.length, 5);
     assert.equal(v.body.version.publishedAt, null);
     assert.equal(
@@ -359,9 +362,9 @@ describe('UC-08 Админ: лавлах, хэрэглэгч, хуваарила
   });
 
   test('шинэ хувилбар нийтлэгдэхэд өмнөх мэдүүлэг хуучин хувилбартайгаа үлдэнэ', async () => {
-    const admin = await login(DEMO.admin);
+    const manager = await login(DEMO.manager);
     const v3 = await one('SELECT version_id FROM visa_info_versions WHERE version_no = 3');
-    await admin.post(`/api/admin/versions/${v3.version_id}/publish`).expect(200);
+    await manager.post(`/api/manager/versions/${v3.version_id}/publish`).expect(200);
     const pubList = await client().get('/api/visas?country=KR');
     assert.equal(pubList.body.visas[0].versionNo, 3);
     const old = await one("SELECT version_id FROM applications WHERE public_id='KR-20261020-DEMO01'");
@@ -379,21 +382,22 @@ describe('UC-08 Админ: лавлах, хэрэглэгч, хуваарила
 
   test('хуваарилалт: зэрэгцээ өөрчлөлт 409, идэвхгүй хэрэглэгч даруй гарна', async () => {
     const admin = await login(DEMO.admin);
+    const manager = await login(DEMO.manager);
     const ref = 'KR-20261109-DEMO03';
     const op2 = await one('SELECT user_id FROM users WHERE email = ?', [DEMO.operator2.email]);
-    assert.equal((await admin.put(`/api/admin/assignments/${ref}`, { operatorId: op2.user_id, expectedOperatorId: null })).status, 200);
-    assert.equal((await admin.put(`/api/admin/assignments/${ref}`, { operatorId: ids.opId, expectedOperatorId: null })).status, 409);
+    assert.equal((await manager.put(`/api/manager/assignments/${ref}`, { operatorId: op2.user_id, expectedOperatorId: null })).status, 200);
+    assert.equal((await manager.put(`/api/manager/assignments/${ref}`, { operatorId: ids.opId, expectedOperatorId: null })).status, 409);
     const c2 = await login(DEMO.operator2);
     assert.equal((await c2.get(`/api/operator/applications/${ref}`)).status, 200);
     assert.equal((await admin.put(`/api/admin/users/${op2.user_id}/status`, { isActive: false })).status, 409);
-    await admin.put(`/api/admin/assignments/${ref}`, { operatorId: ids.opId, expectedOperatorId: op2.user_id }).expect(200);
+    await manager.put(`/api/manager/assignments/${ref}`, { operatorId: ids.opId, expectedOperatorId: op2.user_id }).expect(200);
     await admin.put(`/api/admin/users/${op2.user_id}/status`, { isActive: false }).expect(200);
     assert.equal((await c2.get('/api/operator/applications')).status, 401);
   });
 
   test('үйлдлийн бүртгэлд нууц мэдээлэл байхгүй', async () => {
-    const admin = await login(DEMO.admin);
-    const r = await admin.get('/api/admin/audit');
+    const manager = await login(DEMO.manager);
+    const r = await manager.get('/api/manager/audit');
     assert.ok(r.body.total > 10);
     const txt = JSON.stringify(r.body);
     assert.ok(!txt.includes('E7654321') && !txt.includes('Passw0rd1') && !txt.includes('storage'));

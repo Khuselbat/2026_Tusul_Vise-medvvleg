@@ -1,10 +1,10 @@
-// Бүтэн урсгал: зочин → бүртгэл → анкет → файл → илгээх → админ хуваарилах → оператор үнэлэх → мэдүүлэгч харах.
+// Бүтэн урсгал: зочин → бүртгэл → анкет → файл → илгээх → менежер хуваарилах → оператор үнэлэх → мэдүүлэгч харах.
 // UC-01, 02, 03, 04, 05, 07 + BR-08/09 (дотоод дугаар ≠ албан, "Дутуу" ≠ визийн шийдвэр).
 import { test, expect } from '@playwright/test';
 import { uiLogin, mailToken } from './helpers.js';
 
 const DEMO = {
-  admin: { email: 'admin@civiz.mn', password: 'Admin1234' },
+  manager: { email: 'manager@civiz.mn', password: 'Manager1234' },
   operator: { email: 'operator@civiz.mn', password: 'Operator1234', name: 'Оператор Сараа' },
 };
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
@@ -92,9 +92,10 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   await expect(page.getByText('консулын визийн дугаар биш')).toBeVisible(); // BR-08
   await logout(page);
 
-  // ── Админ: операторт хуваарилах ──
-  await login(page, DEMO.admin.email, DEMO.admin.password);
-  await page.goto('/admin/assignments');
+  // ── Менежер: операторт хуваарилах (UC-08) ──
+  await login(page, DEMO.manager.email, DEMO.manager.password);
+  await expect(page).toHaveURL(/\/manager$/); // эрхээр нь чиглүүлнэ
+  await page.goto('/manager/assignments');
   const row = page.locator('tr', { hasText: ref });
   const select = row.getByLabel('Оператор');
   const opValue = await select.locator('option', { hasText: DEMO.operator.name }).getAttribute('value');

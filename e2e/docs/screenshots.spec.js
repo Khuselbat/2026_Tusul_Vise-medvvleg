@@ -11,6 +11,7 @@ const PNG = Buffer.from(
 );
 const DEMO = {
   admin: ['admin@civiz.mn', 'Admin1234'],
+  manager: ['manager@civiz.mn', 'Manager1234'],
   operator: ['operator@civiz.mn', 'Operator1234'],
   applicant: ['applicant@civiz.mn', 'Applicant1234'],
 };
@@ -85,17 +86,22 @@ test('оператор', async ({ page }) => {
 test('админ', async ({ page }) => {
   await uiLogin(page, ...DEMO.admin, { staff: true });
   await shot(page, 'd01_dashboard');
-  await page.goto('/admin/assignments');
-  await shot(page, 'd02_assignments');
   await page.goto('/admin/visa-types');
   await shot(page, 'd03_visa_types');
-  const { visaTypes } = await (await page.request.get('/api/admin/visa-types')).json();
-  await page.goto(`/admin/visa-types/${visaTypes[0].id}/versions`);
-  await shot(page, 'd04_versions');
   await page.goto('/admin/users');
   await shot(page, 'd05_users');
-  await page.goto('/admin/stats');
+});
+
+test('менежер', async ({ page }) => {
+  await uiLogin(page, ...DEMO.manager, { staff: true });
+  await shot(page, 'm01_dashboard');
+  await page.goto('/manager/assignments');
+  await shot(page, 'd02_assignments');
+  const { visaTypes } = await (await page.request.get('/api/manager/visa-types')).json();
+  await page.goto(`/manager/visa-types/${visaTypes[0].id}/versions`);
+  await shot(page, 'd04_versions');
+  await page.goto('/manager/stats');
   await shot(page, 'd06_stats', { full: true });
-  await page.goto('/admin/audit');
+  await page.goto('/manager/audit');
   await shot(page, 'd07_audit');
 });

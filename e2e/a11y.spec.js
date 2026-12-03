@@ -88,31 +88,40 @@ test('WCAG 2.1 AA — зочин, мэдүүлэгч, оператор, адми
   const ad = await browser.newContext();
   await staffApiLogin(ad, 'admin@civiz.mn', 'Admin1234');
   const adPage = await ad.newPage();
-  for (const p of [
-    '/admin',
-    '/admin/countries',
-    '/admin/visa-types',
-    '/admin/users',
-    '/admin/assignments',
-    '/admin/stats',
-    '/admin/audit',
-    '/admin/deletion-requests',
-  ]) {
+  for (const p of ['/admin', '/admin/countries', '/admin/visa-types', '/admin/users', '/admin/deletion-requests']) {
     await adPage.goto(p);
     await adPage.waitForLoadState('networkidle');
     await audit(adPage, p);
   }
+  // Менежер (тайлан fmt10): визийн мэдээлэл, хуваарилалт, үйлдлийн бүртгэл
+  const mg = await browser.newContext();
+  await staffApiLogin(mg, 'manager@civiz.mn', 'Manager1234');
+  const mgPage = await mg.newPage();
+  const { visas } = await (await mg.request.get('/api/visas')).json();
+  const c39 = visas.find((v) => v.code === 'C-3-9').versionId;
+  for (const p of [
+    '/manager',
+    '/manager/visa-types',
+    '/manager/assignments',
+    '/manager/audit',
+    '/manager/stats',
+    `/manager/versions/${c39}`,
+    '/manager/profile',
+  ]) {
+    await mgPage.goto(p);
+    await mgPage.waitForLoadState('networkidle');
+    await audit(mgPage, p);
+  }
   // Шаардлага ↔ профайлын баримтын төрөл (цонх нээлттэй)
-  const { visas } = await (await ad.request.get('/api/visas')).json();
-  await adPage.goto(`/admin/versions/${visas.find((v) => v.code === 'C-3-9').versionId}/requirements`);
-  await adPage.waitForLoadState('networkidle');
-  await adPage
+  await mgPage.goto(`/manager/versions/${c39}/requirements`);
+  await mgPage.waitForLoadState('networkidle');
+  await mgPage
     .getByRole('button', { name: /профайлын баримтын төрөл тохируулах/ })
     .first()
     .click();
-  await expect(adPage.getByRole('dialog')).toBeVisible();
-  await audit(adPage, 'requirement document types');
-  await Promise.all([ctx.close(), op.close(), ad.close(), guestCtx.close()]);
+  await expect(mgPage.getByRole('dialog')).toBeVisible();
+  await audit(mgPage, 'requirement document types');
+  await Promise.all([ctx.close(), op.close(), ad.close(), mg.close(), guestCtx.close()]);
 });
 
 test('гарын товчлуураар: skip link, цонх (Escape), хонх', async ({ page }) => {

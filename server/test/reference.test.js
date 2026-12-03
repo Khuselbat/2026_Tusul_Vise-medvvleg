@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { pool, one } from '../src/db.js';
 import { setup, login, client, DEMO } from './helpers.js';
 
-let app, ids, admin;
+let app, ids, manager;
 before(async () => {
   ({ app, ids } = await setup());
-  admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
 });
 after(async () => {
   await pool.end();
@@ -24,14 +24,14 @@ describe('Лавлахын нэмэлт талбар (Q4)', () => {
 
   test('шаардлага нэмэх/засах; буруу утга 400; хуулсан хувилбарт талбарууд дагана', async () => {
     const t = await one("SELECT visa_type_id FROM visa_types WHERE code = 'C-3-9'");
-    const copy = await admin.post(`/api/admin/visa-types/${t.visa_type_id}/versions`, { copyFromVersionId: ids.versionId });
+    const copy = await manager.post(`/api/manager/visa-types/${t.visa_type_id}/versions`, { copyFromVersionId: ids.versionId });
     assert.equal(copy.status, 201);
     const vid = copy.body.id;
-    const reqs = (await admin.get(`/api/admin/versions/${vid}`)).body.requirements;
+    const reqs = (await manager.get(`/api/manager/versions/${vid}`)).body.requirements;
     assert.equal(reqs.find((r) => r.code === 'PASSPORT_COPY').originalOrCopy, 'BOTH');
     const base = { code: 'INVITE', title: 'Урилга', isRequired: false, sortOrder: 60 };
-    assert.equal((await admin.post(`/api/admin/versions/${vid}/requirements`, { ...base, originalOrCopy: 'SCAN' })).status, 400);
-    const ok = await admin.post(`/api/admin/versions/${vid}/requirements`, {
+    assert.equal((await manager.post(`/api/manager/versions/${vid}/requirements`, { ...base, originalOrCopy: 'SCAN' })).status, 400);
+    const ok = await manager.post(`/api/manager/versions/${vid}/requirements`, {
       ...base,
       appliesTo: 'Урилгаар зорчих бол',
       originalOrCopy: 'ORIGINAL',
@@ -46,19 +46,19 @@ describe('Лавлахын нэмэлт талбар (Q4)', () => {
 
   test('шалгасан огноо өөрчлөгдвөл шалгасан ажилтан бүртгэгдэнэ; огноогүй бол хоосон', async () => {
     const t = await one("SELECT visa_type_id FROM visa_types WHERE code = 'D-2'");
-    const v = await admin.post(`/api/admin/visa-types/${t.visa_type_id}/versions`, { nameMn: 'D-2 туршилт' });
+    const v = await manager.post(`/api/manager/visa-types/${t.visa_type_id}/versions`, { nameMn: 'D-2 туршилт' });
     const vid = v.body.id;
     assert.equal((await one('SELECT verified_by FROM visa_info_versions WHERE version_id = ?', [vid])).verified_by, null);
-    const put = await admin.put(`/api/admin/versions/${vid}`, {
+    const put = await manager.put(`/api/manager/versions/${vid}`, {
       nameMn: 'D-2 туршилт',
       sourceUrl: 'https://overseas.mofa.go.kr/mn-mn/wpge/m_276/contents.do',
       verifiedAt: '2026-11-01',
     });
     assert.equal(put.status, 200);
-    assert.equal((await one('SELECT verified_by FROM visa_info_versions WHERE version_id = ?', [vid])).verified_by, ids.adminId);
-    const shown = (await admin.get(`/api/admin/versions/${vid}`)).body.version;
-    assert.equal(shown.verifiedBy, DEMO.admin.name);
-    await admin.put(`/api/admin/versions/${vid}`, { nameMn: 'D-2 туршилт', verifiedAt: '' });
+    assert.equal((await one('SELECT verified_by FROM visa_info_versions WHERE version_id = ?', [vid])).verified_by, ids.managerId);
+    const shown = (await manager.get(`/api/manager/versions/${vid}`)).body.version;
+    assert.equal(shown.verifiedBy, DEMO.manager.name);
+    await manager.put(`/api/manager/versions/${vid}`, { nameMn: 'D-2 туршилт', verifiedAt: '' });
     assert.equal((await one('SELECT verified_by FROM visa_info_versions WHERE version_id = ?', [vid])).verified_by, null);
   });
 });

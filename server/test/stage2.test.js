@@ -264,13 +264,13 @@ describe('Ажилтны 2FA (TOTP)', () => {
 });
 
 describe('Мэдэгдэл ба имэйл outbox', () => {
-  let a, admin, opc, ref;
+  let a, manager, opc, ref;
   before(async () => {
     ({ c: a } = await newApplicant(app, 'notif'));
-    admin = await login(app, DEMO.admin);
+    manager = await login(app, DEMO.manager);
     opc = await login(app, DEMO.operator);
     ref = await submitApplication(a, ids);
-    await assign(admin, ref, ids.opId);
+    await assign(manager, ref, ids.opId);
     await review(opc, ref, 'INCOMPLETE', 'Паспортын хуулбар бүдэг, E7654321');
   });
 

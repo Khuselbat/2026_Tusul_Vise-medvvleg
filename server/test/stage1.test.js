@@ -7,7 +7,7 @@ import { pool, query, one } from '../src/db.js';
 import { config } from '../src/config.js';
 import { setup, login, newApplicant, submitApplication, assign, review, DEMO, PDF, PNG, uuid, future } from './helpers.js';
 
-let app, ids, admin, op, op2, me, other, ref;
+let app, ids, admin, manager, op, op2, me, other, ref;
 const today = () => new Date().toISOString().slice(0, 10);
 const fileOnDisk = async (key) =>
   fs
@@ -18,12 +18,13 @@ const fileOnDisk = async (key) =>
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
   op2 = await login(app, DEMO.operator2);
   me = (await newApplicant(app, 'me')).c;
   other = (await newApplicant(app, 'other')).c;
   ref = await submitApplication(me, ids);
-  await assign(admin, ref, ids.opId);
+  await assign(manager, ref, ids.opId);
 });
 after(async () => {
   await pool.end();
@@ -174,7 +175,7 @@ describe('Үе 1.4 Хүргүүлсэн (DELIVERED)', () => {
 
   test('“Бүрэн”-ээс бусад төлөвт хүргүүлэхгүй (409)', async () => {
     const ref2 = await submitApplication(me, ids);
-    await assign(admin, ref2, ids.opId);
+    await assign(manager, ref2, ids.opId);
     const r = await op.multipart(`/api/operator/applications/${ref2}/handover`, fields(), [{ buf: PDF, name: 'r.pdf' }]);
     assert.equal(r.status, 409);
     assert.equal(Number((await one('SELECT COUNT(*) AS n FROM evidence_files')).n), 0, 'бүтэлгүй хүсэлт файл үлдээхгүй');
@@ -326,7 +327,7 @@ describe('Үе 1.3 Өмнөх мэдүүлэг импортлох', () => {
 
   test('оператор/админы жагсаалтад импорт орохгүй', async () => {
     const opList = (await op.get('/api/operator/applications')).body.items.map((x) => x.publicId);
-    const adm = (await admin.get('/api/admin/assignments?filter=all')).body.items.map((x) => x.publicId);
+    const adm = (await manager.get('/api/manager/assignments?filter=all')).body.items.map((x) => x.publicId);
     assert.ok(!opList.includes(imp) && !adm.includes(imp));
   });
 

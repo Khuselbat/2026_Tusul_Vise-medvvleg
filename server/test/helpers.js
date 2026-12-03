@@ -135,8 +135,8 @@ export async function submitApplication(c, ids) {
   return ref;
 }
 
-export async function assign(admin, ref, operatorId, expectedOperatorId = null) {
-  const r = await admin.put(`/api/admin/assignments/${ref}`, { operatorId, expectedOperatorId });
+export async function assign(manager, ref, operatorId, expectedOperatorId = null) {
+  const r = await manager.put(`/api/manager/assignments/${ref}`, { operatorId, expectedOperatorId });
   assert.equal(r.status, 200, JSON.stringify(r.body));
 }
 

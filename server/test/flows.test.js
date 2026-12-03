@@ -9,11 +9,12 @@ import { pool, one, query } from '../src/db.js';
 import { config } from '../src/config.js';
 import { setup, login, client, newApplicant, submitApplication, assign, review, validForm, DEMO, PDF, uuid } from './helpers.js';
 
-let app, ids, admin, op;
+let app, ids, admin, manager, op;
 
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
 });
 after(async () => {
@@ -144,10 +145,10 @@ describe('UC-07 Бүрдэл хянах', () => {
   test('хуваарилалт өөрчлөгдсөн (дэлгэц нээлттэй байх хооронд) → үнэлгээ хадгалахгүй (409), өөр операторынх 403', async () => {
     const { c } = await newApplicant(app, 'reassign');
     const ref = await submitApplication(c, ids);
-    await assign(admin, ref, ids.opId);
+    await assign(manager, ref, ids.opId);
     const before = await op.get(`/api/operator/applications/${ref}`);
     assert.equal(before.status, 200);
-    await assign(admin, ref, ids.op2Id, ids.opId);
+    await assign(manager, ref, ids.op2Id, ids.opId);
     const r = await op.post(`/api/operator/applications/${ref}/reviews`, { completeness: 'COMPLETE', expectedReviewNo: 0 });
     assert.equal(r.status, 409);
     assert.equal((await op.get(`/api/operator/applications/${ref}`)).status, 403);
@@ -167,7 +168,7 @@ describe('UC-07 Бүрдэл хянах', () => {
   test('A1: “Дутуу” тайлбаргүй бол хадгалахгүй; E3-тай адил өмнөх төлөв хэвээр', async () => {
     const { c } = await newApplicant(app, 'nocomment');
     const ref = await submitApplication(c, ids);
-    await assign(admin, ref, ids.opId);
+    await assign(manager, ref, ids.opId);
     const r = await op.post(`/api/operator/applications/${ref}/reviews`, {
       completeness: 'INCOMPLETE',
       comment: '  ',
@@ -180,7 +181,7 @@ describe('UC-07 Бүрдэл хянах', () => {
   test('BR-09: үнэлгээний API визийн шийдвэрийн утга хүлээж авахгүй', async () => {
     const { c } = await newApplicant(app, 'decision');
     const ref = await submitApplication(c, ids);
-    await assign(admin, ref, ids.opId);
+    await assign(manager, ref, ids.opId);
     for (const v of ['APPROVED', 'REFUSED', 'VISA_GRANTED']) {
       const r = await op.post(`/api/operator/applications/${ref}/reviews`, { completeness: v, expectedReviewNo: 0 });
       assert.equal(r.status, 400, v);
@@ -194,7 +195,7 @@ describe('UC-08 Лавлах шинэчлэх', () => {
     const appl = await login(app, DEMO.applicant);
     for (const c of [op, appl]) {
       assert.equal((await c.post('/api/admin/countries', { isoCode: 'JP', nameMn: 'Япон', serviceStatus: 'COMING_SOON' })).status, 403);
-      assert.equal((await c.post(`/api/admin/versions/${ids.versionId}/publish`)).status, 403);
+      assert.equal((await c.post(`/api/manager/versions/${ids.versionId}/publish`)).status, 403);
     }
     assert.equal((await client(app).get('/api/admin/visa-types')).status, 401);
   });
@@ -202,10 +203,10 @@ describe('UC-08 Лавлах шинэчлэх', () => {
   test('A2: эх сурвалж/огноо дутуу хувилбарыг нийтлэхгүй; өмнөх нийтлэгдсэн мэдээлэл хэвээр', async () => {
     const before = (await client(app).get('/api/visas')).body.visas.map((v) => v.versionId);
     const t = await one("SELECT visa_type_id FROM visa_types WHERE code = 'C-3-9'");
-    const v = await admin.post(`/api/admin/visa-types/${t.visa_type_id}/versions`, { nameMn: 'Шинэ хувилбар', description: 'туршилт' });
+    const v = await manager.post(`/api/manager/visa-types/${t.visa_type_id}/versions`, { nameMn: 'Шинэ хувилбар', description: 'туршилт' });
     assert.ok([200, 201].includes(v.status), JSON.stringify(v.body));
     const vid = v.body.versionId ?? v.body.id ?? v.body.version?.id;
-    const p = await admin.post(`/api/admin/versions/${vid}/publish`);
+    const p = await manager.post(`/api/manager/versions/${vid}/publish`);
     assert.equal(p.status, 400);
     const after = (await client(app).get('/api/visas')).body.visas.map((x) => x.versionId);
     assert.deepEqual(after, before);

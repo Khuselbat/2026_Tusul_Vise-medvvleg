@@ -82,8 +82,8 @@ test('Үе 4: автомат хадгалалт, PDF, олноор хуваар�
 
   // ── Олноор хуваарилах ──
   const ad = await adCtx.newPage();
-  await uiLogin(ad, 'admin@civiz.mn', 'Admin1234', { staff: true });
-  await ad.goto('/admin/assignments');
+  await uiLogin(ad, 'manager@civiz.mn', 'Manager1234', { staff: true });
+  await ad.goto('/manager/assignments');
   for (const r of refs) await ad.getByRole('checkbox', { name: `${r} сонгох` }).check();
   const bar = ad.getByRole('region', { name: 'Олноор хуваарилах' });
   await expect(bar.getByText('2 сонгосон')).toBeVisible();
@@ -103,7 +103,7 @@ test('Үе 4: автомат хадгалалт, PDF, олноор хуваар�
   await expect(op.locator('tbody tr').first()).toContainText(refs[1]);
 
   // ── Статистик (хувийн мэдээлэлгүй) ──
-  await ad.goto('/admin/stats');
+  await ad.goto('/manager/stats');
   await expect(ad.getByRole('img', { name: /Илгээсэн мэдүүлэг/ })).toBeVisible();
   await expect(ad.getByText(email)).toHaveCount(0);
   await expect(ad.getByText(refs[0])).toHaveCount(0);
