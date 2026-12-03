@@ -61,7 +61,7 @@ export async function loadUser(req, _res, next) {
   try {
     payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
   } catch {
-    // Хүчингүй/хугацаа дууссан токен — зочин; хамгаалагдсан API “сесс дууссан” гэж хариулна (UC-04 E3)
+    // Хүчингүй/хугацаа дууссан токен — зочин; хамгаалагдсан API “сесс дууссан” гэж хариулна (UC-03 E3)
     req.sessionExpired = true;
     return next();
   }

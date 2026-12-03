@@ -16,7 +16,7 @@ async function sendFile(req, res, f, { entityType, applicationId }) {
   try {
     buf = await readFile(f.storage_key);
   } catch {
-    throw notFound('Файл хадгалалтаас олдсонгүй. Дахин оролдоно уу.'); // UC-05 E2
+    throw notFound('Файл хадгалалтаас олдсонгүй. Дахин оролдоно уу.'); // UC-04 E2
   }
   await audit(req, {
     action: req.query.download ? 'FILE_DOWNLOAD' : 'FILE_VIEW',

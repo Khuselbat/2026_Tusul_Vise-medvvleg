@@ -83,7 +83,7 @@ r.get(
   }),
 );
 
-// UC-04 алхам 1: ноорог үүсгэх (ижил idempotencyKey → ижил ноорог)
+// UC-03 алхам 1: ноорог үүсгэх (ижил idempotencyKey → ижил ноорог)
 r.post(
   '/drafts',
   wrap(async (req, res) => {
@@ -108,7 +108,7 @@ r.post(
       [data.versionId],
     );
     if (!v || !v.published_at) throw notFound('Визийн мэдээлэл олдсонгүй.');
-    // UC-04 E1: идэвхгүй улсын шууд хүсэлтийг хориглоно
+    // UC-03 E1: идэвхгүй улсын шууд хүсэлтийг хориглоно
     if (!canApply(v)) throw new HttpError(403, 'NOT_ACCEPTING', applyBlockReason(v));
 
     const publicId = makeReference(v.iso_code);
@@ -248,7 +248,7 @@ r.put(
   }),
 );
 
-// UC-04 A3: цуцлах — ноорог болон түр файлуудыг устгана
+// UC-03 A3: цуцлах — ноорог болон түр файлуудыг устгана
 r.delete(
   '/drafts/:id',
   wrap(async (req, res) => {
@@ -277,7 +277,7 @@ r.post(
     if (!reqRow) throw badRequest('Материалын шаардлага олдсонгүй.');
     if (!req.file || !req.file.size) throw badRequest('Файл сонгоно уу.');
 
-    // UC-04 A1: төрөл, хэмжээ шалгах (агуулгын эхний байтаар)
+    // UC-03 A1: төрөл, хэмжээ шалгах (агуулгын эхний байтаар)
     const mime = detectType(req.file.buffer, req.file.originalname);
     if (!mime) throw badRequest('Зөвхөн PDF, JPG, PNG файл хүлээн авна. Файлын агуулга өргөтгөлтэйгээ таарахгүй байна.');
     const used = await one('SELECT COALESCE(SUM(size_bytes),0) AS total FROM application_documents WHERE application_id = ?', [
@@ -385,7 +385,7 @@ r.post(
         a.application_id,
       ]);
       if (Number(pending[0].n) > 0) missing.push({ step: 'documents', message: 'Шалгалт дуусаагүй эсвэл татгалзсан файл байна.' });
-      // UC-04 A4: дутуу хэсгийг заана
+      // UC-03 A4: дутуу хэсгийг заана
       if (missing.length) throw new HttpError(422, 'INCOMPLETE', 'Мэдүүлэг дутуу байна.', { missing });
 
       await q(
@@ -479,7 +479,7 @@ r.get(
   }),
 );
 
-// UC-05 / Зураг 48 Мэдүүлгийн дэлгэрэнгүй (зөвхөн уншина)
+// UC-04 / Зураг 48 Мэдүүлгийн дэлгэрэнгүй (зөвхөн уншина)
 r.get(
   '/applications/:id',
   wrap(async (req, res) => {

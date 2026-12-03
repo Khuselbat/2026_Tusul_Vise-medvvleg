@@ -21,7 +21,7 @@ after(async () => {
   await pool.end();
 });
 
-describe('UC-01 Бүртгүүлэх', () => {
+describe('UC-01 Бүртгүүлэх ба нэвтрэх — бүртгэл', () => {
   test('A1: имэйлийн хэлбэр буруу, дутуу талбар → талбар бүрийн алдаа, бүртгэл үүсэхгүй', async () => {
     const c = client(app);
     const r = await c.post('/api/auth/register', { displayName: '', email: 'not-an-email', password: 'short', passwordConfirm: 'x' });
@@ -48,7 +48,7 @@ describe('Алдааны мессеж монгол (zod 4)', () => {
   });
 });
 
-describe('UC-02 Нэвтрэх', () => {
+describe('UC-01 Бүртгүүлэх ба нэвтрэх — нэвтрэлт', () => {
   test('E1: идэвхгүй хэрэглэгч ба буруу нууц үг — ижил ерөнхий алдаа (бүртгэл байгаа эсэхийг илчлэхгүй)', async () => {
     const { user } = await newApplicant(app, 'inactive');
     const u = await one('SELECT user_id FROM users WHERE email = ?', [user.email]);
@@ -71,7 +71,7 @@ describe('UC-02 Нэвтрэх', () => {
   });
 });
 
-describe('UC-04 Мэдүүлэг илгээх', () => {
+describe('UC-03 Визийн мэдүүлгийг удирдах', () => {
   test('E3: сесс дууссан үед илгээлт зогсож (401), ноорог хэвээр DRAFT', async () => {
     const { c } = await newApplicant(app, 'expired');
     const d = (await c.post('/api/app/drafts', { versionId: ids.versionId, idempotencyKey: uuid() })).body.publicId;
@@ -119,7 +119,7 @@ describe('UC-04 Мэдүүлэг илгээх', () => {
   });
 });
 
-describe('UC-05 Архив үзэх', () => {
+describe('UC-04 Мэдүүлгийн архивыг удирдах', () => {
   test('A1: мэдүүлэггүй хэрэглэгчид хоосон архив (алдаа биш)', async () => {
     const { c } = await newApplicant(app, 'empty');
     const r = await c.get('/api/app/applications');
@@ -141,7 +141,7 @@ describe('UC-05 Архив үзэх', () => {
   });
 });
 
-describe('UC-07 Бүрдэл хянах', () => {
+describe('UC-06 Мэдүүлгийн бүрдлийг удирдах', () => {
   test('хуваарилалт өөрчлөгдсөн (дэлгэц нээлттэй байх хооронд) → үнэлгээ хадгалахгүй (409), өөр операторынх 403', async () => {
     const { c } = await newApplicant(app, 'reassign');
     const ref = await submitApplication(c, ids);
@@ -190,7 +190,7 @@ describe('UC-07 Бүрдэл хянах', () => {
   });
 });
 
-describe('UC-08 Лавлах шинэчлэх', () => {
+describe('UC-07 Визийн лавлахыг удирдах', () => {
   test('E1: админ биш хэрэглэгч лавлах өөрчлөхгүй (403), зочин 401', async () => {
     const appl = await login(app, DEMO.applicant);
     for (const c of [op, appl]) {

@@ -2,7 +2,7 @@ import { api } from '../../api.js';
 import { Page, Card, useAsync, ErrorBox, Skeleton, Button, Alert } from '../../components/ui.jsx';
 import { resultNotice, ResultNotes, portalEnabled, usePortal } from '../../components/officialPortal.jsx';
 
-// Зураг 50 / UC-06 Албан ёсны үр дүн шалгах — хувийн мэдээллийг URL-д дамжуулахгүй
+// Зураг 50 / UC-05 Албан ёсны үр дүн шалгах — хувийн мэдээллийг URL-д дамжуулахгүй
 import { t } from '../../i18n.js';
 export default function OfficialResult() {
   const { data, error, loading, reload } = useAsync(() => api.get('/api/countries'), []);

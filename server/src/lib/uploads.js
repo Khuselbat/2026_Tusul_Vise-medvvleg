@@ -52,7 +52,7 @@ export async function storeFiles(files) {
   }
 }
 
-/** DB бичилт бүтэлгүйтсэн үед хадгалсан файлыг үлдээхгүй (UC-04 E2/E4). */
+/** DB бичилт бүтэлгүйтсэн үед хадгалсан файлыг үлдээхгүй (UC-03 E2/E4). */
 export async function discardFiles(stored) {
   await Promise.all(stored.map((s) => removeFile(s.storageKey).catch(() => {})));
 }

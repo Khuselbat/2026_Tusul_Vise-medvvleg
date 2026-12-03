@@ -58,7 +58,7 @@ after(async () => {
   await pool.end();
 });
 
-describe('UC-01/02 Бүртгэл ба нэвтрэлт', () => {
+describe('UC-01 Бүртгүүлэх ба нэвтрэх', () => {
   test('FR-01: бүртгүүлэх, BR-01 давхардсан имэйл 409', async () => {
     const c = client();
     const body = { displayName: 'Шинэ хэрэглэгч', email: 'New@Example.com', password: 'Passw0rd1', passwordConfirm: 'Passw0rd1' };
@@ -112,7 +112,7 @@ describe('UC-01/02 Бүртгэл ба нэвтрэлт', () => {
   });
 });
 
-describe('UC-03 Визийн мэдээлэл', () => {
+describe('UC-02 Визийн мэдээллийг удирдах', () => {
   test('FR-03: зөвхөн нийтэлсэн мэдээлэл, эх сурвалж ба огноотой', async () => {
     const r = await client().get('/api/visas');
     assert.equal(r.status, 200);
@@ -131,7 +131,7 @@ describe('UC-03 Визийн мэдээлэл', () => {
   });
 });
 
-describe('UC-04 Мэдүүлэг илгээх', () => {
+describe('UC-03 Визийн мэдүүлгийг удирдах', () => {
   let c;
   let ref;
   const key = crypto.randomUUID();
@@ -216,7 +216,7 @@ describe('UC-04 Мэдүүлэг илгээх', () => {
     assert.equal(file.status, 200);
   });
 
-  test('BR-03 / UC-04 E1: идэвхгүй улсын мэдүүлгийг хориглоно', async () => {
+  test('BR-03 / UC-03 E1: идэвхгүй улсын мэдүүлгийг хориглоно', async () => {
     const admin = await login(DEMO.admin);
     const manager = await login(DEMO.manager);
     const cid = (await admin.post('/api/admin/countries', { isoCode: 'JP', nameMn: 'Япон', serviceStatus: 'COMING_SOON' })).body.id;
@@ -280,7 +280,7 @@ describe('NFR-01 Хандалтын хяналт (сөрөг тест)', () => {
   });
 });
 
-describe('UC-07 Операторын бүрдлийн хяналт', () => {
+describe('UC-06 Мэдүүлгийн бүрдлийг удирдах', () => {
   test('FR-10: зөвхөн хуваарилагдсан; өөр операторынх 403', async () => {
     const op2 = await login(DEMO.operator2);
     assert.equal((await op2.get('/api/operator/applications')).body.items.length, 0);
@@ -327,7 +327,7 @@ describe('UC-07 Операторын бүрдлийн хяналт', () => {
   });
 });
 
-describe('UC-08 Админ: лавлах, хэрэглэгч, хуваарилалт', () => {
+describe('UC-07–09 Лавлах, хуваарилалт, системийн бүртгэл', () => {
   test('FR-11/BR-04: эх сурвалжгүй хувилбарыг нийтлэхгүй; нийтэлсэнийг засахгүй', async () => {
     const admin = await login(DEMO.admin);
     const manager = await login(DEMO.manager);
