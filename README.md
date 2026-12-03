@@ -274,7 +274,7 @@ visa-system/
 | FR-06 Илгээх | UC-03 | `POST /api/app/drafts/:id/submit` — заавал талбар/хавсралт шалгана (422 + дутуу хэсэг), БНСУ-аас бусдыг хориглоно | ✔ |
 | FR-07 Архивлах | UC-03 | Нэг транзакцаар SUBMITTED + archived_at; idempotency (20 зэрэг хүсэлт → 1 мэдүүлэг); илгээснийг засахгүй | ✔ |
 | FR-08 Архив үзэх | UC-04 | `GET /api/app/applications` (шүүлт, хуудаслалт), `/:id`, файл үзэгч | ✔ |
-| FR-09 Албан хариу | UC-05 | `/app/official-result` — баталгаажсан HTTPS холбоос, гадаад сайтын сануулга, URL-д хувийн мэдээлэл дамжуулахгүй | — (гараар) |
+| FR-09 Албан хариу | UC-05 | `/app/official-result` (цэс «Үр дүн»; мэдүүлгийн хуудаснаас `?app=` урьдчилан сонголт) — алхамтай заавар, өөрийн мэдүүлэг (дотоод дугаар ≠ албан, BR-08), `GET /api/app/official-result-check` (URL-ийг серверт шалгана: зөвхөн http(s)), Confirm → шинэ цонх, нээгдээгүй бол мэдэгдэл; URL-д хувийн мэдээлэл дамжуулахгүй, хариу татахгүй | ✔ `resultCheck.test.js`, `official-result.spec.js` |
 | FR-10 Бүрдэл хянах | UC-06 | `/api/operator/...` — зөвхөн хуваарилсан (бусад 403), Дутуу бол тайлбар заавал, үнэлгээ зөвхөн нэмэгдэнэ, зэрэгцээ 409 | ✔ |
 | FR-11 Лавлах шинэчлэх | UC-07 | `/api/manager/visa-types/:id/versions`, `/versions/:id`, `/requirements/:id` — менежер; эх байгууллага/холбоос/огноо/шаардлагагүй бол нийтлэхгүй, нийтэлснийг засахгүй (хуулж шинэ), `published_by` | ✔ |
 | FR-12 Хуваарилах | UC-08 | `/api/manager/assignments` — менежер; зөвхөн идэвхтэй операторт, зэрэгцээ/идэвхгүй → 409, `assigned_at`, audit | ✔ |
@@ -288,7 +288,7 @@ visa-system/
 | UC-02 | Визийн мэдээллийг удирдах (унших) | `routes/public.js` | `pages/public/Visas.jsx`, `VisaDetail.jsx`, `OnePage.jsx` |
 | UC-03 | Визийн мэдүүлгийг удирдах | `routes/applicant.js` (drafts, submit) | `pages/app/NewForm.jsx`, `NewDocuments.jsx`, `NewConfirm.jsx`, `Submitted.jsx` |
 | UC-04 | Мэдүүлгийн архивыг удирдах | `routes/applicant.js` (applications), `routes/files.js` | `pages/app/Archive.jsx`, `ApplicationDetail.jsx` |
-| UC-05 | Албан хариуг удирдах | `countries.official_result_url`, `routes/officialResults.js` | `pages/app/OfficialResult.jsx` |
+| UC-05 | Албан хариуг удирдах | `routes/resultCheck.js`, `lib/portalUrl.js` (`countries.official_result_url`), `routes/officialResults.js` (мэдүүлэгчийн өөрийн бүртгэл) | `pages/app/OfficialResult.jsx`, `components/officialPortal.jsx` |
 | UC-06 | Мэдүүлгийн бүрдлийг удирдах | `routes/operator.js` | `pages/operator/*` |
 | UC-07 | Визийн лавлахыг удирдах | `routes/manager.js` (versions, requirements) | `pages/manager/VisaInfo.jsx`, `Versions.jsx`, `VersionEdit.jsx`, `Requirements.jsx` |
 | UC-08 | Мэдүүлгийн хуваарилалтыг удирдах | `routes/manager.js` (assignments, audit, dashboard), `routes/stats.js` | `pages/manager/Assignments.jsx`, `Audit.jsx`, `Dashboard.jsx`, `Stats.jsx` |
@@ -354,24 +354,6 @@ visa-system/
 менежерт шилжсэн), `/admin/deletion-requests` (Үе 3), `/login/mfa`, `/forgot-password`, `/reset-password`, `/verify-email` (Үе 2),
 `/app/imports*`, `/app/documents` (Үе 1, 6). Дэлгэрэнгүй: [docs/GAP.md](docs/GAP.md).
 
----|---|---|---|
-| 37 | `/` | 50 | `/app/official-result` |
-| 38 | `/login` | 51 | `/operator` |
-| 39 | `/register` | 52 | `/operator/applications/:id` |
-| 40 | `/visas` | 53 | `/operator/applications/:id/history` |
-| 41 | `/visas/:versionId` | 54 | `/admin` |
-| 42 | `/app` | 55 | `/admin/countries` |
-| 43 | `/app/new` | 56 | `/admin/visa-types` (+ `/:id/versions`) |
-| 44 | `/app/new/documents` | 57 | `/admin/visa-types/:id/versions/new`, `/admin/versions/:id` |
-| 45 | `/app/new/confirm` | 58 | `/admin/versions/:id/requirements` |
-| 46 | `/app/submitted/:id` | 59 | `/admin/users` |
-| 47 | `/app/applications` | 60 | `/admin/assignments` |
-| 48 | `/app/applications/:id` | 61 | `/admin/audit` |
-| 49 | `/app/profile` (+ operator, admin) | + | `/operator/history`, `/help` |
-| Үе 4 | `/admin/stats`; хэл сонгох; PDF хураангуй | Үе 4 | Ажлын жагсаалтын хайлт, олноор хуваарилах |
-| Үе 3 | `/admin/deletion-requests`; профайлд “Миний мэдээлэл” | Үе 3 | Файлын “Вирус шалгаж байна” төлөв |
-| Үе 2 | `/login/mfa`, `/forgot-password`, `/reset-password`, `/verify-email` | Үе 2 | Мэдэгдлийн хонх (дээд мөр), профайлд сесс |
-| Үе 1 | `/app/imports`, `/app/imports/new`, `/app/imports/:id` | Үе 1 | Нэмэлт багц, хүргүүлсэн, албан үр дүн — `/app/applications/:id`, `/operator/applications/:id` дотор |
 
 ---
 
@@ -403,6 +385,8 @@ DRAFT ──submit──▶ SUBMITTED ──(менежер хуваарилна
           POST /api/app/drafts/:id/autofill-documents · GET /api/app/drafts/:id/document-matches
 Имэйл     GET /api/admin/mail/status · POST /api/admin/mail/test (админы өөрийн хаяг руу)
 Мэдүүлэгч GET  /api/app/dashboard
+  (UC-05) GET  /api/app/official-result-check[?app=<дотоод дугаар>]   (портал + өөрийн мэдүүлэг; бусдынх → 404)
+          PUT  /api/app/applications/:id/official-ref-note {note ≤50}   (хувийн тэмдэглэл; дотоод дугаартай холихгүй)
           POST /api/app/drafts   GET/DELETE /api/app/drafts/:id   PUT /api/app/drafts/:id/form
           POST /api/app/drafts/:id/documents   DELETE /api/app/drafts/:id/documents/:docId
           POST /api/app/drafts/:id/submit

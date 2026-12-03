@@ -1,5 +1,5 @@
 // Цахим виз мэдүүлгийн нэгдсэн веб программ (civiz) — DBML схем
-// 2026-12-03 · migration 001–014-ийн эцсийн төлөв · 26 хүснэгт
+// 2026-12-03 · migration 001–015-ийн эцсийн төлөв · 26 хүснэгт
 // dbdiagram.io → шинэ диаграм → энэ файлын агуулгыг буулгана. CHECK нөхцөлүүд хүснэгтийн Note-д.
 
 Project civiz {
@@ -196,6 +196,7 @@ Table applications {
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'Үүсгэсэн огноо']
   submitted_at datetime(6) [note: 'Илгээсэн огноо']
   archived_at datetime(6) [note: 'Архивласан огноо']
+  applicant_ref_note varchar(50) [note: 'Мэдүүлэгчийн хувийн тэмдэглэл: «Миний албан ёсны мэдүүлгийн дугаар» (≤50, шалгахгүй; BR-08)']
   form_autosave_enc varbinary(8192) [note: 'Анкетын автомат хадгалсан ноорог (AES-256-GCM JSON)']
   form_autosave_key_id varchar(64)
   form_autosave_at datetime(6)

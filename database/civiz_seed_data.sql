@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Цахим виз мэдүүлгийн нэгдсэн веб программ (civiz) — демо өгөгдөл
--- Огноо: 2026-12-03 · migration 001–014 · MySQL 8.0+ · server/scripts/seed.js-ээр үүсгэсэн ЗОХИОМОЛ өгөгдөл
+-- Огноо: 2026-12-03 · migration 001–015 (applicant_ref_note — NULL) · MySQL 8.0+ · server/scripts/seed.js-ээр үүсгэсэн ЗОХИОМОЛ өгөгдөл
 --
 -- Эхлээд civiz_full_schema.sql-ийг ажиллуулна (roles, document_types лавлах өгөгдөл тэнд байгаа).
 -- Оруулаагүй: schema_migrations, roles, document_types (схемийн файлд), user_sessions, user_tokens,

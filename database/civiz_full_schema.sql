@@ -3,7 +3,7 @@
 -- Огноо: 2026-12-03 · MySQL 8.0+ · utf8mb4 / utf8mb4_unicode_ci · InnoDB
 -- 26 хүснэгт · 45 FOREIGN KEY · 25 UNIQUE · 38 CHECK · 39 INDEX (PK-ээс гадна)
 --
--- Migration 001–014-ийн ЭЦСИЙН ТӨЛӨВ: бүх migration-ыг түр санд ажиллуулж, mysqldump --no-data-аар
+-- Migration 001–015-ийн ЭЦСИЙН ТӨЛӨВ: бүх migration-ыг түр санд ажиллуулж, mysqldump --no-data-аар
 -- гаргасан CREATE TABLE-ууд. ER диаграм гаргах хэрэгсэлд (MySQL Workbench, dbdiagram.io, DBeaver,
 -- drawSQL) зориулав. schema_migrations хүснэгт, AUTO_INCREMENT утгуудыг оруулаагүй.
 --
@@ -188,6 +188,7 @@ CREATE TABLE `applications` (
   `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT 'Үүсгэсэн огноо',
   `submitted_at` datetime(6) DEFAULT NULL COMMENT 'Илгээсэн огноо',
   `archived_at` datetime(6) DEFAULT NULL COMMENT 'Архивласан огноо',
+  `applicant_ref_note` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Мэдүүлэгчийн хувийн тэмдэглэл: «Миний албан ёсны мэдүүлгийн дугаар» (≤50, шалгахгүй; дотоод дугаартай холихгүй — BR-08)',
   `form_autosave_enc` varbinary(8192) DEFAULT NULL COMMENT 'Анкетын автомат хадгалсан ноорог (AES-256-GCM JSON)',
   `form_autosave_key_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `form_autosave_at` datetime(6) DEFAULT NULL,
