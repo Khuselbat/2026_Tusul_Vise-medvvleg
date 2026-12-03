@@ -163,7 +163,7 @@ Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт,
 
 ## Менежер эрх — тайлантай нийцүүлэх (2026-12-03, салбар `feat/manager-role-report-sync`)
 
-Эх баримт: `docs/report.docx` (fmt5) + даалгавар (fmt10, 9 UC). Зөрүү, нээлттэй асуулт: [GAP.md](GAP.md); шийдвэр D-99–D-103.
+Эх баримт: `docs/report.docx` (fmt10, 9 UC; эцсийн тулгалт 2026-12-03 — шинэ зөрүүгүй). Зөрүү, нээлттэй асуулт: [GAP.md](GAP.md); шийдвэр D-99–D-103.
 
 * Migration **014**: `MANAGER` эрх, `visa_info_versions.source_org`/`published_by`, `applications.assigned_at`.
 * Сервер: `routes/manager.js` (UC-07 лавлах, UC-08 хуваарилалт, audit, самбар) + `stats.js` → `/api/manager`;
@@ -174,4 +174,4 @@ Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт,
 * Seed: `manager@civiz.mn` / `Manager1234`.
 
 Дараагийн алхам: `npm run docs:screenshots` (гарын авлагын зургийг менежерийн цэстэй дахин авах), fmt10 тайлан ирвэл GAP.md §5-ыг тулгах,
-дараа нь Phase C (зочны нүүр).
+дараа нь Phase C (зочны нүүр). Гарын авлагын зураг ба схемийн файлууд шинэчлэгдсэн.
