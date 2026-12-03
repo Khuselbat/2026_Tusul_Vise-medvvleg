@@ -1,5 +1,5 @@
 // Цахим виз мэдүүлгийн нэгдсэн веб программ (civiz) — DBML схем
-// 2026-11-25 · migration 001–013-ийн эцсийн төлөв · 26 хүснэгт
+// 2026-12-03 · migration 001–014-ийн эцсийн төлөв · 26 хүснэгт
 // dbdiagram.io → шинэ диаграм → энэ файлын агуулгыг буулгана. CHECK нөхцөлүүд хүснэгтийн Note-д.
 
 Project civiz {
@@ -11,14 +11,14 @@ Project civiz {
 
 Table roles {
   role_id "tinyint unsigned" [pk, increment, note: 'Анхдагч түлхүүр']
-  code varchar(20) [not null, unique, note: 'Эрхийн код: APPLICANT / OPERATOR / ADMIN']
+  code varchar(20) [not null, unique, note: 'Эрхийн код: APPLICANT / OPERATOR / MANAGER / ADMIN']
 
   indexes {
     code [unique, name: 'uq_roles_code']
   }
 
-  Note: '''Хэрэглэгчийн эрх: APPLICANT, OPERATOR, ADMIN
-CHECK ck_roles_code: ((`code` in ('APPLICANT','OPERATOR','ADMIN')))'''
+  Note: '''Хэрэглэгчийн эрх: APPLICANT, OPERATOR, MANAGER, ADMIN
+CHECK ck_roles_code: ((`code` in ('APPLICANT','OPERATOR','MANAGER','ADMIN')))'''
 }
 
 Table users {
@@ -118,18 +118,21 @@ Table visa_info_versions {
   version_no "int unsigned" [not null, note: 'Хувилбарын дугаар']
   name_mn varchar(180) [not null, note: 'Монгол нэр']
   description text
+  source_org varchar(200) [note: 'Эх байгууллага (BR-04; нийтлэхэд заавал — API)']
   source_url varchar(2048) [note: 'Албан эх сурвалжийн холбоос']
   verified_at date [note: 'Эх сурвалжтай тулгаж шалгасан огноо']
   verified_by "bigint unsigned" [note: '→ users.user_id']
   created_by "bigint unsigned" [not null, note: '→ users.user_id']
   created_at datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'Үүсгэсэн огноо']
   published_at datetime(6) [note: 'Нийтэлсэн огноо (NULL = ноорог)']
+  published_by "bigint unsigned" [note: 'Нийтэлсэн менежер → users.user_id']
 
   indexes {
     (visa_type_id, version_no) [unique, name: 'uq_versions_type_no']
     (visa_type_id, published_at) [name: 'ix_versions_published']
     created_by [name: 'fk_versions_creator']
     verified_by [name: 'fk_versions_verifier']
+    published_by [name: 'fk_versions_publisher']
   }
 
   Note: '''Визийн мэдээллийн хувилбар; эх сурвалж + шалгасан огноогүй бол нийтлэхгүй, нийтэлснийг засахгүй (BR-04)
@@ -185,7 +188,8 @@ Table applications {
   application_id "bigint unsigned" [pk, increment, note: 'Анхдагч түлхүүр']
   public_id char(36) [not null, unique, note: 'Лавлах дугаар (жишээ: KR-20261105-XXXXXX)']
   applicant_id "bigint unsigned" [not null, note: 'Мэдүүлэгч → users']
-  assigned_operator_id "bigint unsigned" [note: 'Хуваарилагдсан оператор → users']
+  assigned_operator_id "bigint unsigned" [note: 'Хуваарилагдсан оператор → users (зөвхөн менежер, идэвхтэй операторт — BR-11)']
+  assigned_at datetime(6) [note: 'Хуваарилсан огноо']
   version_id "bigint unsigned" [not null, note: 'Илгээх үеийн визийн мэдээллийн хувилбар']
   idempotency_key char(36) [not null, note: 'Давхар илгээлтээс сэргийлэх түлхүүр (NFR-05)']
   status varchar(16) [not null, default: 'DRAFT', note: 'DRAFT / SUBMITTED / IN_REVIEW / INCOMPLETE / COMPLETE / DELIVERED']
@@ -566,6 +570,7 @@ Ref fk_visa_types_country: visa_types.country_id > countries.country_id
 Ref fk_versions_creator: visa_info_versions.created_by > users.user_id
 Ref fk_versions_type: visa_info_versions.visa_type_id > visa_types.visa_type_id
 Ref fk_versions_verifier: visa_info_versions.verified_by > users.user_id
+Ref fk_versions_publisher: visa_info_versions.published_by > users.user_id
 Ref fk_requirements_version: visa_requirements.version_id > visa_info_versions.version_id
 Ref fk_req_doc_types_requirement: requirement_document_types.requirement_id > visa_requirements.requirement_id [delete: cascade]
 Ref fk_req_doc_types_type: requirement_document_types.type_code > document_types.code
