@@ -23,7 +23,7 @@ const MENUS = {
     ['/app/applications', t('Миний архив'), false, 'archive'],
     ['/app/imports', t('Өмнөх мэдүүлэг'), false, 'history'],
     ['/app/documents', t('Бичиг баримтын сан'), false, 'folder'],
-    ['/app/official-result', t('Үр дүн шалгах'), false, 'check'],
+    ['/app/official-result', t('Үр дүн'), false, 'check'],
     ['/visas', t('Визийн мэдээлэл'), false, 'book'],
     ['/app/profile', t('Профайл'), false, 'user'],
   ],

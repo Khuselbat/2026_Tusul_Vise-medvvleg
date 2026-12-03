@@ -228,6 +228,7 @@ export default function ResultCheck({ countries, visas, loading }) {
         <h4>{t('Анхаарах')}</h4>
         <ResultNotes />
       </aside>
+      {portal.error}
       {portal.dialog}
     </div>
   );

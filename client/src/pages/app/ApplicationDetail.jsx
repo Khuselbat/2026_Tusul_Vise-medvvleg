@@ -37,8 +37,8 @@ export default function ApplicationDetail() {
             <a className="btn btn-ghost" href={`/api/app/applications/${a.publicId}/summary.pdf`} download>
               {t('PDF хураангуй')}
             </a>
-            <LinkButton variant="ghost" to="/app/official-result">
-              {t('Албан ёсны хариу шалгах')}
+            <LinkButton variant="ghost" to={`/app/official-result?app=${encodeURIComponent(a.publicId)}`}>
+              {t('Албан хариу шалгах')}
             </LinkButton>
             <LinkButton variant="ghost" to={`/app/new?version=${a.visa.versionId}&copyFrom=${a.publicId}`}>
               {t('Мэдээллийг хуулж шинэ мэдүүлэг')}

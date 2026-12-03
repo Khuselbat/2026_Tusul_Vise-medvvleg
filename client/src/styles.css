@@ -2896,3 +2896,22 @@ details.accordion > .accordion-body {
     flex: 1 1 auto;
   }
 }
+
+/* UC-05 /app/official-result — алхамтай заавар ба энгийн жагсаалт */
+.howto {
+  margin: 0 0 var(--sp-4);
+  padding-left: var(--sp-6);
+  display: grid;
+  gap: var(--sp-3);
+}
+.howto li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.plain-list {
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}

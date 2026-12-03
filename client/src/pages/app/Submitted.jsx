@@ -47,6 +47,9 @@ export default function Submitted() {
             </p>
             <div className="row-actions">
               <LinkButton to={`/app/applications/${a.publicId}`}>{t('Мэдүүлгээ харах')}</LinkButton>
+              <LinkButton variant="ghost" to={`/app/official-result?app=${encodeURIComponent(a.publicId)}`}>
+                {t('Албан хариу шалгах')}
+              </LinkButton>
               <LinkButton variant="ghost" to="/app">
                 {t('Хянах самбар')}
               </LinkButton>
