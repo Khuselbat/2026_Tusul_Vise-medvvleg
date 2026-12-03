@@ -1,4 +1,5 @@
-// Зочны нэг хуудасны ★ "Визийн хариу шалгах" (#check).
+// <VisaResultCheck /> — "Визийн хариу шалгах" маягт: зочны нэг хуудасны ★ #check ба мэдүүлэгчийн «Үр дүн» (/app/official-result).
+// Нэг хуудсанд хэд ч гарч болно — бүх id нь useId-аас (давхцахгүй).
 // Энэ систем визийн хариуг татаж/зохиож харуулахгүй (BR-09, CLAUDE.md §5, §7): маягт нь зөвхөн хөтөч дотор формат шалгаж,
 // албан порталд оруулах мэдээллийг бэлдэнэ. Сервер рүү юу ч илгээхгүй, хадгалахгүй (localStorage ч биш) — хуудсыг хаахад устана.
 // Порталыг /app/official-result-тэй ижил Confirm-оор шинэ цонхонд нээнэ (officialPortal.jsx).
@@ -35,7 +36,7 @@ export function validate(v) {
   return e;
 }
 
-export default function ResultCheck({ countries, visas, loading }) {
+export default function VisaResultCheck({ countries, visas, loading }) {
   const uid = useId();
   const id = (k) => `rc-${k}${uid.replace(/:/g, '')}`;
   const [v, setV] = useState(EMPTY);
@@ -228,6 +229,7 @@ export default function ResultCheck({ countries, visas, loading }) {
         <h4>{t('Анхаарах')}</h4>
         <ResultNotes />
       </aside>
+      {portal.error}
       {portal.dialog}
     </div>
   );

@@ -7,17 +7,18 @@ import { pool, one, query } from '../src/db.js';
 import { config } from '../src/config.js';
 import { setup, login, client, newApplicant, submitApplication, assign, DEMO, PDF, PNG, uuid } from './helpers.js';
 
-let app, ids, admin, op, op2, owner, stranger, ref, docId, evidenceId, importRef;
+let app, ids, admin, manager, op, op2, owner, stranger, ref, docId, evidenceId, importRef;
 
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
   op2 = await login(app, DEMO.operator2);
   owner = (await newApplicant(app, 'owner')).c;
   stranger = (await newApplicant(app, 'stranger')).c;
   ref = await submitApplication(owner, ids);
-  await assign(admin, ref, ids.opId);
+  await assign(manager, ref, ids.opId);
   docId = (await owner.get(`/api/app/applications/${ref}`)).body.application.documents[0].id;
   await owner.multipart(
     `/api/app/applications/${ref}/official-results`,

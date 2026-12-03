@@ -3,7 +3,7 @@
 | Файл / хавтас | Зориулалт |
 | --- | --- |
 | `migrations/NNN_*.sql` | **Схемийн цорын ганц эх сурвалж.** `cd server && npm run db:migrate` ажиллуулна. Хэрэгжсэн файлыг засахгүй. |
-| `civiz_full_schema.sql` | Migration 001–013-ийн **эцсийн төлөв**: 26 хүснэгт, 6 бүлэг, монгол `COMMENT`-тэй, `roles`/`document_types` лавлах өгөгдөлтэй. ER диаграмд зориулав. |
+| `civiz_full_schema.sql` | Migration 001–015-ийн **эцсийн төлөв**: 26 хүснэгт, 6 бүлэг, монгол `COMMENT`-тэй, `roles`/`document_types` лавлах өгөгдөлтэй. ER диаграмд зориулав. |
 | `civiz_seed_data.sql` | `npm run db:seed`-ийн зохиомол демо өгөгдөл (INSERT). Схемийн файлын дараа ачаална. |
 | `civiz_schema.dbml` | dbdiagram.io-ийн DBML хэлбэр (`TableGroup`-оор 6 бүлэг, CHECK нөхцөл хүснэгтийн Note-д). |
 | `reference/` | Визийн лавлах мэдээллийн ноорог (эх сурвалжтай, нийтлээгүй). |
@@ -26,7 +26,7 @@
 | 6 | Аюулгүй байдал, аудит, мэдэгдэл | mfa_recovery_codes, audit_events, account_deletion_requests, notifications |
 
 Хүснэгтүүд FK-ийн дарааллаар байрлана (`application_documents` нь `application_supplements`-ээс хамаардаг тул 4-р бүлэгт).
-Нийт: 44 FOREIGN KEY, 25 UNIQUE, 38 CHECK, 38 INDEX. `application_documents.source_profile_document_id` нь санаатайгаар FK-гүй
+Нийт: 45 FOREIGN KEY, 25 UNIQUE, 38 CHECK, 39 INDEX. `application_documents.source_profile_document_id` нь санаатайгаар FK-гүй
 (профайлын баримт устсан ч илгээсэн мэдүүлгийн хуулбар хэвээр — migration 013).
 
 ## ER диаграм гаргах

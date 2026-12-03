@@ -16,9 +16,11 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export async function importVisaDrafts({ adminEmail, dryRun = false, log = () => {} } = {}) {
   const ref = JSON.parse(fs.readFileSync(FILE, 'utf8'));
   const admin = adminEmail
-    ? await one("SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.email = ? AND r.code = 'ADMIN'", [adminEmail])
+    ? await one("SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.email = ? AND r.code IN ('MANAGER','ADMIN')", [
+        adminEmail,
+      ])
     : await one(
-        "SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.code = 'ADMIN' AND u.is_active = 1 ORDER BY u.user_id LIMIT 1",
+        "SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.code IN ('MANAGER','ADMIN') AND u.is_active = 1 ORDER BY r.code = 'ADMIN', u.user_id LIMIT 1",
       );
   if (!admin) throw new Error(adminEmail ? `Админ олдсонгүй: ${adminEmail}` : 'Идэвхтэй админ алга — эхлээд create-admin.');
   const country = await one('SELECT country_id FROM countries WHERE iso_code = ?', [ref.country]);

@@ -2277,7 +2277,8 @@ dl.kv dd {
   height: auto;
   aspect-ratio: 220 / 180;
 }
-.op .row-actions {
+.op .row-actions,
+.check-grid .row-actions {
   gap: var(--sp-3);
 }
 .hero-more {
@@ -2775,7 +2776,8 @@ select option {
   background: var(--hover);
   color: var(--ink);
 }
-.tab[aria-selected='true'] {
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
   background: var(--card);
   border-color: var(--line-strong);
   color: var(--primary);
@@ -2790,6 +2792,17 @@ select option {
   font-size: 12px;
   line-height: 20px;
   text-align: center;
+}
+
+/* UC-01 нэвтрэх ↔ бүртгүүлэх шилжүүлэгч — картын бүтэн өргөн, хоёр тэнцүү хэсэг */
+.auth-switch {
+  display: flex;
+  width: 100%;
+}
+.auth-switch .tab {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /* ── Accordion (ui.jsx <Accordion>, нүүрний FAQ) ── */
@@ -2882,5 +2895,30 @@ details.accordion > .accordion-body {
   }
   .modal-foot > .btn {
     flex: 1 1 auto;
+  }
+}
+
+/* UC-05 /app/official-result — нүүрний ★ #check-тэй ижил <VisaResultCheck /> самбар (.op-check-ийн дэвсгэр) */
+.check-panel {
+  padding: var(--sp-6);
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line));
+  border-radius: var(--radius);
+}
+.check-panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+}
+.check-panel-title .icon {
+  color: var(--brand);
+}
+.check-panel .lead {
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}
+@media (max-width: 860px) {
+  .check-panel {
+    padding: var(--sp-4);
   }
 }

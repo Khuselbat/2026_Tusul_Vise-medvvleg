@@ -29,14 +29,14 @@ export default function Stats() {
   const [sp, setSp] = useSearchParams();
   const period = sp.get('period') === 'month' ? 'month' : 'week';
   const count = period === 'week' ? 12 : 12;
-  const { data, error, loading, reload } = useAsync(() => api.get(`/api/admin/stats?period=${period}&count=${count}`), [period]);
+  const { data, error, loading, reload } = useAsync(() => api.get(`/api/manager/stats?period=${period}&count=${count}`), [period]);
   const unitLabel = period === 'week' ? t('долоо хоног') : t('сар');
   return (
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
           label: t('Статистик'),

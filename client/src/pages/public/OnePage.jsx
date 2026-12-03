@@ -6,7 +6,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { api, qs } from '../../api.js';
 import { Card, Button, LinkButton, Field, ErrorBox, Skeleton, Empty, useAsync } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
-import ResultCheck from '../../components/ResultCheck.jsx';
+import VisaResultCheck from '../../components/VisaResultCheck.jsx';
 import { CountryCards, VisaCard } from '../../components/visaCards.jsx';
 import { HelpSteps, HelpNotes, HelpContacts, HelpPrivacy } from './Help.jsx';
 import { setActiveSection, scrollToSection, replaceHash } from '../../onepage.js';
@@ -216,7 +216,7 @@ export default function OnePage() {
         )}
       >
         <ErrorBox error={countries.error} onRetry={countries.reload} />
-        <ResultCheck countries={countries.data?.countries || []} visas={allVisas.data?.visas || []} loading={allVisas.loading} />
+        <VisaResultCheck countries={countries.data?.countries || []} visas={allVisas.data?.visas || []} loading={allVisas.loading} />
       </Section>
 
       <Section

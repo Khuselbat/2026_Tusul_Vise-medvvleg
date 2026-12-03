@@ -10,7 +10,7 @@ import { readFile } from '../src/lib/storage.js';
 import { expiryStatus, EXPIRY_WARN_DAYS } from '../src/lib/profile.js';
 import { setup, login, newApplicant, submitApplication, assign, review, validForm, DEMO, PNG, uuid } from './helpers.js';
 
-let app, ids, admin, op;
+let app, ids, admin, manager, op;
 const day = (o) => new Date(Date.now() + o * 864e5).toISOString().slice(0, 10);
 const binary = (r) =>
   r.buffer(true).parse((res, cb) => {
@@ -65,6 +65,7 @@ async function uploadVault(c, typeCode, buf, name, extra = {}) {
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
 });
 after(async () => {
@@ -251,28 +252,28 @@ describe('Профайлаас автоматаар хавсаргах', () => {
 
 describe('Админ: шаардлага ↔ баримтын төрөл', () => {
   test('нийтэлсэн хувилбарт ч тохируулна (audit); буруу төрөл 400; хуулбар хувилбарт хамт хуулагдана', async () => {
-    const v = (await admin.get(`/api/admin/versions/${ids.versionId}`)).body;
+    const v = (await manager.get(`/api/manager/versions/${ids.versionId}`)).body;
     assert.ok(v.documentTypes.length >= 6);
     const fin = v.requirements.find((x) => x.code === 'FINANCIAL');
     assert.deepEqual(fin.documentTypes.sort(), ['BANK_STATEMENT', 'EMPLOYMENT_CERT']);
-    assert.equal((await admin.put(`/api/admin/requirements/${fin.id}/document-types`, { typeCodes: ['NOPE'] })).status, 400);
-    const r = await admin.put(`/api/admin/requirements/${fin.id}/document-types`, {
+    assert.equal((await manager.put(`/api/manager/requirements/${fin.id}/document-types`, { typeCodes: ['NOPE'] })).status, 400);
+    const r = await manager.put(`/api/manager/requirements/${fin.id}/document-types`, {
       typeCodes: ['BANK_STATEMENT', 'EMPLOYMENT_CERT', 'OTHER'],
     });
     assert.equal(r.status, 200);
     assert.ok(await one("SELECT 1 AS ok FROM audit_events WHERE action = 'REQUIREMENT_DOCTYPES_SET'"));
-    assert.equal((await op.put(`/api/admin/requirements/${fin.id}/document-types`, { typeCodes: [] })).status, 403);
+    assert.equal((await op.put(`/api/manager/requirements/${fin.id}/document-types`, { typeCodes: [] })).status, 403);
 
     const typeId = (await one('SELECT visa_type_id FROM visa_info_versions WHERE version_id = ?', [ids.versionId])).visa_type_id;
-    const copy = await admin.post(`/api/admin/visa-types/${typeId}/versions`, { copyFromVersionId: ids.versionId });
+    const copy = await manager.post(`/api/manager/visa-types/${typeId}/versions`, { copyFromVersionId: ids.versionId });
     assert.equal(copy.status, 201, JSON.stringify(copy.body));
-    const nv = (await admin.get(`/api/admin/versions/${copy.body.id}`)).body;
+    const nv = (await manager.get(`/api/manager/versions/${copy.body.id}`)).body;
     assert.deepEqual(nv.requirements.find((x) => x.code === 'FINANCIAL').documentTypes.sort(), [
       'BANK_STATEMENT',
       'EMPLOYMENT_CERT',
       'OTHER',
     ]);
-    await admin.put(`/api/admin/requirements/${fin.id}/document-types`, { typeCodes: ['BANK_STATEMENT', 'EMPLOYMENT_CERT'] });
+    await manager.put(`/api/manager/requirements/${fin.id}/document-types`, { typeCodes: ['BANK_STATEMENT', 'EMPLOYMENT_CERT'] });
   });
 });
 
@@ -296,7 +297,7 @@ describe('Мэдээллээ татах — PDF', () => {
         201,
       );
     assert.equal((await c.post(`/api/app/drafts/${ref2}/submit`)).status, 201);
-    await assign(admin, ref2, (await one('SELECT user_id FROM users WHERE email = ?', [DEMO.operator.email])).user_id);
+    await assign(manager, ref2, (await one('SELECT user_id FROM users WHERE email = ?', [DEMO.operator.email])).user_id);
     await review(op, ref2, 'INCOMPLETE', 'Банкны хуулга бүдэг байна — Өөрчлөлт');
 
     assert.equal((await c.post('/api/app/privacy/export', { password: 'wrong-pass1' })).status, 400);
@@ -371,7 +372,7 @@ describe('Визийн төрлийн ноорог (албан эх сурвал
     assert.ok(Number(maps.n) > 0);
     const pub = (await (await import('supertest')).default(app).get('/api/visas')).body.visas.map((v) => v.code);
     assert.ok(!pub.includes('C-3-1') && !pub.includes('D-4'));
-    const p = await admin.post(`/api/admin/versions/${c31.version_id}/publish`);
+    const p = await manager.post(`/api/manager/versions/${c31.version_id}/publish`);
     assert.equal(p.status >= 400 && p.status < 500, true, 'шалгасан огноогүй тул нийтлэхгүй');
     const txt = JSON.stringify(
       await query('SELECT title, instructions FROM visa_requirements WHERE version_id IN (?)', [first.map((x) => x.versionId)]),

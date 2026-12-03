@@ -15,7 +15,7 @@ import { REDACTED } from '../src/lib/erasure.js';
 import { setup, login, client, newApplicant, submitApplication, assign, review, DEMO, PDF, uuid } from './helpers.js';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-let app, ids, admin, op;
+let app, ids, admin, manager, op;
 const diskPath = (key) => path.join(config.storageDir, key.slice(0, 2), key);
 const onDisk = (key) =>
   fs
@@ -32,6 +32,7 @@ const binary = (r) =>
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
 });
 after(async () => {
@@ -199,7 +200,7 @@ describe('Бүртгэл устгах хүсэлт', () => {
   before(async () => {
     ({ c, user } = await newApplicant(app, 'erase'));
     ref = await submitApplication(c, ids);
-    await assign(admin, ref, ids.opId);
+    await assign(manager, ref, ids.opId);
     await review(op, ref, 'INCOMPLETE', 'Паспорт E7654321 бүдэг');
     docKeys = (
       await query(

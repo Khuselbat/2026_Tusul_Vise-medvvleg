@@ -25,7 +25,7 @@ export default function Assignments() {
   const filter = sp.get('filter') || 'unassigned';
   const search = sp.get('q') || '';
   const { data, error, loading, reload } = useAsync(
-    () => api.get(`/api/admin/assignments?filter=${filter}&q=${encodeURIComponent(search)}`),
+    () => api.get(`/api/manager/assignments?filter=${filter}&q=${encodeURIComponent(search)}`),
     [filter, search],
   );
   // Үе 4: олноор сонгож хуваарилах
@@ -52,7 +52,7 @@ export default function Assignments() {
           publicId: a.publicId,
           expectedOperatorId: a.operatorId ?? null,
         }));
-      const r = await api.put('/api/admin/assignments', {
+      const r = await api.put('/api/manager/assignments', {
         operatorId: Number(bulkOp),
         items,
       });
@@ -67,7 +67,7 @@ export default function Assignments() {
     } catch (ex) {
       setBulkOpen(false);
       if (ex.status === 409) {
-        setConflict(`${ex.message} (${ex.conflicts.join(', ')})`);
+        setConflict(ex.conflicts?.length ? `${ex.message} (${ex.conflicts.join(', ')})` : ex.message);
         reload();
       } else toast(ex.message, 'danger');
     } finally {
@@ -83,7 +83,7 @@ export default function Assignments() {
     setBusy(true);
     setConflict('');
     try {
-      await api.put(`/api/admin/assignments/${pending.item.publicId}`, {
+      await api.put(`/api/manager/assignments/${pending.item.publicId}`, {
         operatorId: pending.to,
         expectedOperatorId: pending.item.operatorId ?? null,
       });
@@ -104,8 +104,8 @@ export default function Assignments() {
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
           label: t('Хуваарилалт'),

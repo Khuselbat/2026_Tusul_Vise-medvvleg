@@ -55,6 +55,8 @@ export async function eraseApplicant(q, userId) {
   await q('UPDATE reviews SET comment = ? WHERE application_id IN (?) AND comment IS NOT NULL', [REDACTED, IN(appIds)]);
   await q('DELETE FROM notifications WHERE user_id = ? OR application_id IN (?)', [userId, IN(appIds)]);
   await q("DELETE FROM applications WHERE applicant_id = ? AND status = 'DRAFT'", [userId]);
+  // UC-05: мэдүүлэгчийн хувийн тэмдэглэл (migration 015)
+  await q('UPDATE applications SET applicant_ref_note = NULL WHERE applicant_id = ?', [userId]);
 
   // Нэвтрэлт ба хэрэглэгчийн мөрийг нэргүй болгох (FK-ийн бүрэн байдлын тулд мөр үлдэнэ)
   await q('DELETE FROM user_sessions WHERE user_id = ?', [userId]);

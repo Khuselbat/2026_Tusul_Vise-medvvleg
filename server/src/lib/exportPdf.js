@@ -176,7 +176,10 @@ export async function buildExportPdf(userId, { generatedAt = new Date() } = {}) 
         );
       w.h(`Мэдүүлэг (${apps.length})`);
       if (!apps.length) w.para('Мэдүүлэг байхгүй.');
-      for (const a of apps) w.item(`${a.public_id} · ${a.code} · ${a.status} · үүсгэсэн ${fmtDate(a.created_at)}`);
+      for (const a of apps)
+        w.item(
+          `${a.public_id} (дотоод дугаар) · ${a.code} · ${a.status} · үүсгэсэн ${fmtDate(a.created_at)}${a.applicant_ref_note ? ` · Миний тэмдэглэл (албан дугаар): ${a.applicant_ref_note}` : ''}`,
+        );
       w.h(`Мэдэгдэл (${notes.length})`);
       for (const n of notes.slice(-200)) w.item(`${fmtDT(n.created_at)} · ${render(n).title}${n.ref ? ` · ${n.ref}` : ''}`);
     }),

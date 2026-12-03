@@ -4,8 +4,9 @@ import { api } from '../../api.js';
 import { Page, Card, Field, Button, Alert } from '../../components/ui.jsx';
 import { useAuth, HOME_BY_ROLE } from '../../auth.jsx';
 
-// Зураг 39 / UC-01 Бүртгүүлэх — APPLICANT эрхтэй; эрх сонгох талбар байхгүй
+// UC-01 Бүртгүүлэх ба нэвтрэх — Зураг 46 Шинэ хэрэглэгч бүртгүүлэх: APPLICANT эрхтэй; эрх сонгох талбар байхгүй
 import { t } from '../../i18n.js';
+import AuthSwitch from '../../components/AuthSwitch.jsx';
 export default function Register() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -61,6 +62,7 @@ export default function Register() {
       subtitle={t('Нэг имэйлээр нэг бүртгэл үүсгэнэ')}
     >
       <Card className="auth-card">
+        <AuthSwitch mode="register" />
         {err && <Alert tone="danger">{err}</Alert>}
         <form onSubmit={submit} className="stack" noValidate>
           <Field label={t('Нэр')} htmlFor="name" error={errors.displayName} required>
@@ -80,10 +82,10 @@ export default function Register() {
             <Button type="submit" loading={busy}>
               {t('Бүртгүүлэх')}
             </Button>
-            <Link className="btn btn-ghost" to="/login">
-              {t('Нэвтрэх')}
-            </Link>
           </div>
+          <p className="small mb0">
+            {t('Бүртгэлтэй юу?')} <Link to="/login">{t('Нэвтрэх')}</Link>
+          </p>
         </form>
       </Card>
     </Page>

@@ -23,10 +23,11 @@ export default function VersionEdit() {
   const isNew = !versionId;
   const navigate = useNavigate();
   const toast = useToast();
-  const loaded = useAsync(() => (isNew ? Promise.resolve(null) : api.get(`/api/admin/versions/${versionId}`)), [versionId]);
+  const loaded = useAsync(() => (isNew ? Promise.resolve(null) : api.get(`/api/manager/versions/${versionId}`)), [versionId]);
   const [f, setF] = useState({
     nameMn: '',
     description: '',
+    sourceOrg: '',
     sourceUrl: '',
     verifiedAt: '',
   });
@@ -41,6 +42,7 @@ export default function VersionEdit() {
       setF({
         nameMn: v.nameMn || '',
         description: v.description || '',
+        sourceOrg: v.sourceOrg || '',
         sourceUrl: v.sourceUrl || '',
         verifiedAt: v.verifiedAt || '',
       });
@@ -49,6 +51,7 @@ export default function VersionEdit() {
     const fe = {};
     if (f.nameMn.trim().length < 2) fe.nameMn = t('Нэр оруулна уу.');
     if (f.sourceUrl && !f.sourceUrl.startsWith('https://')) fe.sourceUrl = t('Зөвхөн HTTPS холбоос.');
+    if (forPublish && !f.sourceOrg.trim()) fe.sourceOrg = t('Нийтлэхэд эх байгууллага заавал.');
     if (forPublish && !f.sourceUrl) fe.sourceUrl = t('Нийтлэхэд эх сурвалж заавал.');
     if (forPublish && !f.verifiedAt) fe.verifiedAt = t('Нийтлэхэд шалгасан огноо заавал.');
     setErrs(fe);
@@ -59,17 +62,17 @@ export default function VersionEdit() {
     setBusy(true);
     try {
       if (isNew) {
-        const r = await api.post(`/api/admin/visa-types/${typeId}/versions`, f);
+        const r = await api.post(`/api/manager/visa-types/${typeId}/versions`, f);
         toast(
           t('v{{v0}} ноорог хадгалагдлаа.', {
             v0: r.versionNo,
           }),
         );
-        navigate(`/admin/versions/${r.id}/requirements`, {
+        navigate(`/manager/versions/${r.id}/requirements`, {
           replace: true,
         });
       } else {
-        await api.put(`/api/admin/versions/${versionId}`, f);
+        await api.put(`/api/manager/versions/${versionId}`, f);
         toast(t('Ноорог хадгалагдлаа.'));
         loaded.reload();
       }
@@ -85,8 +88,8 @@ export default function VersionEdit() {
   async function publish() {
     setBusy(true);
     try {
-      await api.put(`/api/admin/versions/${versionId}`, f);
-      await api.post(`/api/admin/versions/${versionId}/publish`);
+      await api.put(`/api/manager/versions/${versionId}`, f);
+      await api.post(`/api/manager/versions/${versionId}/publish`);
       toast(t('Нийтлэгдлээ.'));
       setPubOpen(false);
       loaded.reload();
@@ -103,9 +106,9 @@ export default function VersionEdit() {
   async function remove() {
     setBusy(true);
     try {
-      await api.del(`/api/admin/versions/${versionId}`);
+      await api.del(`/api/manager/versions/${versionId}`);
       toast(t('Ноорог устгагдлаа.'), 'info');
-      navigate(`/admin/visa-types/${v.visaTypeId}/versions`);
+      navigate(`/manager/visa-types/${v.visaTypeId}/versions`);
     } catch (ex) {
       setDelOpen(false);
       setErrs({
@@ -118,7 +121,7 @@ export default function VersionEdit() {
   async function copyNew() {
     setBusy(true);
     try {
-      const r = await api.post(`/api/admin/visa-types/${v.visaTypeId}/versions`, {
+      const r = await api.post(`/api/manager/visa-types/${v.visaTypeId}/versions`, {
         copyFromVersionId: v.id,
       });
       toast(
@@ -126,7 +129,7 @@ export default function VersionEdit() {
           v0: r.versionNo,
         }),
       );
-      navigate(`/admin/versions/${r.id}`);
+      navigate(`/manager/versions/${r.id}`);
     } catch (ex) {
       setErrs({
         _: ex.message,
@@ -140,16 +143,16 @@ export default function VersionEdit() {
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
-          label: t('Визийн төрөл'),
-          to: '/admin/visa-types',
+          label: t('Визийн мэдээлэл'),
+          to: '/manager/visa-types',
         },
         {
           label: t('Хувилбарууд'),
-          to: backType ? `/admin/visa-types/${backType}/versions` : undefined,
+          to: backType ? `/manager/visa-types/${backType}/versions` : undefined,
         },
         {
           label: isNew ? t('Шинэ') : `v${v?.versionNo || ''}`,
@@ -175,7 +178,7 @@ export default function VersionEdit() {
               {errs.requirements && (
                 <>
                   {' '}
-                  — <Link to={`/admin/versions/${versionId}/requirements`}>{errs.requirements}</Link>
+                  — <Link to={`/manager/versions/${versionId}/requirements`}>{errs.requirements}</Link>
                 </>
               )}
             </Alert>
@@ -205,6 +208,25 @@ export default function VersionEdit() {
                     setF({
                       ...f,
                       description: e.target.value,
+                    })
+                  }
+                />
+              </Field>
+              <Field
+                label={t('Эх байгууллага')}
+                htmlFor="so"
+                error={errs.sourceOrg}
+                hint={t('ж: БНСУ-ын ЭСЯ, KVAC. Нийтлэхэд заавал (BR-04)')}
+              >
+                <input
+                  id="so"
+                  value={f.sourceOrg}
+                  disabled={published}
+                  maxLength={200}
+                  onChange={(e) =>
+                    setF({
+                      ...f,
+                      sourceOrg: e.target.value,
                     })
                   }
                 />
@@ -245,6 +267,11 @@ export default function VersionEdit() {
                   ? t(' Шалгасан ажилтан: {{v0}} ·', {
                       v0: v.verifiedBy,
                     })
+                  : ''}
+                {v.publishedBy
+                  ? t(' Нийтэлсэн: {{v0}} ·', {
+                      v0: v.publishedBy,
+                    })
                   : ''}{' '}
                 {published ? <Badge tone="ok">{t('Нийтэлсэн')}</Badge> : <Badge tone="muted">{t('Ноорог')}</Badge>}
               </p>
@@ -257,7 +284,7 @@ export default function VersionEdit() {
               </Button>
             )}
             {!isNew && (
-              <Link className="btn btn-ghost" to={`/admin/versions/${versionId}/requirements`}>
+              <Link className="btn btn-ghost" to={`/manager/versions/${versionId}/requirements`}>
                 {t('Шаардлага')} {published ? t('үзэх') : t('засах')} ({loaded.data?.requirements.length ?? 0})
               </Link>
             )}

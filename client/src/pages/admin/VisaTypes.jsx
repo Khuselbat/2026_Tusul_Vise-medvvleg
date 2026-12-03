@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import {
   Page,
@@ -14,9 +13,10 @@ import {
   useToast,
   Alert,
   TableWrap,
+  Confirm,
 } from '../../components/ui.jsx';
 
-// Зураг 56 Визийн төрөл удирдах
+// Зураг 63 Визийн төрөл удирдах (UC-09). Мэдээллийн хувилбарыг админ засахгүй — менежер (BR-12).
 import { t } from '../../i18n.js';
 export default function VisaTypes() {
   const toast = useToast();
@@ -30,6 +30,8 @@ export default function VisaTypes() {
   });
   const [errs, setErrs] = useState({});
   const [busy, setBusy] = useState(false);
+  const [del, setDel] = useState(null);
+  const [delErr, setDelErr] = useState('');
   const open = (tv) => {
     setEdit(tv || {});
     setF(
@@ -73,6 +75,20 @@ export default function VisaTypes() {
       setBusy(false);
     }
   }
+  async function remove() {
+    setBusy(true);
+    setDelErr('');
+    try {
+      await api.del(`/api/admin/visa-types/${del.id}`);
+      toast(t('Устгалаа.'), 'info');
+      setDel(null);
+      reload();
+    } catch (ex) {
+      setDelErr(ex.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <Page
       crumb={[
@@ -85,7 +101,7 @@ export default function VisaTypes() {
         },
       ]}
       title={t('Визийн төрөл удирдах')}
-      subtitle={t('Төрөл, нийтэлсэн болон ноорог хувилбарууд')}
+      subtitle={t('Улс, код, идэвхтэй эсэх. Мэдээллийн хувилбарыг менежер удирдана.')}
       actions={<Button onClick={() => open(null)}>{t('Төрөл нэмэх')}</Button>}
     >
       <ErrorBox error={error} onRetry={reload} />
@@ -121,9 +137,17 @@ export default function VisaTypes() {
                     <td>{tv2.publishedVersionNo ? `v${tv2.publishedVersionNo}` : <span className="muted">—</span>}</td>
                     <td>{tv2.versionCount}</td>
                     <td className="row-actions">
-                      <Link to={`/admin/visa-types/${tv2.id}/versions`}>{t('Хувилбарууд')}</Link>
                       <button className="btn-link" onClick={() => open(tv2)}>
                         {t('Засах')}
+                      </button>
+                      <button
+                        className="btn-link"
+                        onClick={() => {
+                          setDelErr('');
+                          setDel(tv2);
+                        }}
+                      >
+                        {t('Устгах')}
                       </button>
                     </td>
                   </tr>
@@ -199,6 +223,23 @@ export default function VisaTypes() {
           </label>
         </div>
       </Modal>
+      <Confirm
+        open={!!del}
+        title={t('Визийн төрөл устгах уу?')}
+        tone="danger"
+        confirmLabel={t('Устгах')}
+        loading={busy}
+        onClose={() => setDel(null)}
+        onConfirm={remove}
+      >
+        {delErr ? (
+          <Alert tone="danger">{delErr}</Alert>
+        ) : (
+          <p>
+            <strong>{del?.code}</strong> {t('төрлийг устгана. Мэдээллийн хувилбартай бол устгахгүй — идэвхгүй болгоно уу.')}
+          </p>
+        )}
+      </Confirm>
     </Page>
   );
 }

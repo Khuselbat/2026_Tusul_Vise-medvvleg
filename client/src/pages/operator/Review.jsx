@@ -19,7 +19,7 @@ import {
 import { FormSummary, DocumentList, FileViewer, ReviewTimeline, usePendingScanPoll } from '../../components/shared.jsx';
 import { SupplementHistory, HandoverCard, HandoverForm, OfficialResults } from '../../components/records.jsx';
 
-// Зураг 52 / UC-07 Материал шалгаж үнэлэх. Виз зөвшөөрөх/татгалзах товч байхгүй (BR-09).
+// Зураг 52 / UC-06 Материал шалгаж үнэлэх. Виз зөвшөөрөх/татгалзах товч байхгүй (BR-09).
 import { t } from '../../i18n.js';
 export default function Review() {
   const { id } = useParams();

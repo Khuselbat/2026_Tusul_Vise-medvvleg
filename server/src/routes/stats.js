@@ -1,4 +1,4 @@
-// Үе 4 — админы тайлан/статистик. Зөвхөн нэгтгэсэн тоо: мэдүүлэгчийн нэр, анкет, лавлах дугаар БУЦААХГҮЙ.
+// Үе 4 — менежерийн тайлан/статистик (ажлын удирдлага). Зөвхөн нэгтгэсэн тоо: мэдүүлэгчийн нэр, анкет, лавлах дугаар БУЦААХГҮЙ.
 // Илгээлт (долоо хоног/сараар), илгээснээс эхний үнэлгээ хүртэлх хугацаа, операторын ачаалал, төлөвийн хуваарилалт.
 import { Router } from 'express';
 import { z } from 'zod';
@@ -7,7 +7,7 @@ import { wrap, parse } from '../lib/errors.js';
 import { requireRole } from '../middleware/auth.js';
 
 const r = Router();
-r.use(requireRole('ADMIN'));
+r.use(requireRole('MANAGER'));
 
 const pad = (n) => String(n).padStart(2, '0');
 

@@ -1,9 +1,9 @@
 -- =====================================================================
 -- Цахим виз мэдүүлгийн нэгдсэн веб программ (civiz) — бүрэн схем
--- Огноо: 2026-11-25 · MySQL 8.0+ · utf8mb4 / utf8mb4_unicode_ci · InnoDB
--- 26 хүснэгт · 44 FOREIGN KEY · 25 UNIQUE · 38 CHECK · 38 INDEX (PK-ээс гадна)
+-- Огноо: 2026-12-03 · MySQL 8.0+ · utf8mb4 / utf8mb4_unicode_ci · InnoDB
+-- 26 хүснэгт · 45 FOREIGN KEY · 25 UNIQUE · 38 CHECK · 39 INDEX (PK-ээс гадна)
 --
--- Migration 001–013-ийн ЭЦСИЙН ТӨЛӨВ: бүх migration-ыг түр санд ажиллуулж, mysqldump --no-data-аар
+-- Migration 001–015-ийн ЭЦСИЙН ТӨЛӨВ: бүх migration-ыг түр санд ажиллуулж, mysqldump --no-data-аар
 -- гаргасан CREATE TABLE-ууд. ER диаграм гаргах хэрэгсэлд (MySQL Workbench, dbdiagram.io, DBeaver,
 -- drawSQL) зориулав. schema_migrations хүснэгт, AUTO_INCREMENT утгуудыг оруулаагүй.
 --
@@ -24,10 +24,10 @@ USE civiz;
 
 CREATE TABLE `roles` (
   `role_id` tinyint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Анхдагч түлхүүр',
-  `code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Эрхийн код: APPLICANT / OPERATOR / ADMIN',
+  `code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Эрхийн код: APPLICANT / OPERATOR / MANAGER / ADMIN',
   PRIMARY KEY (`role_id`),
   UNIQUE KEY `uq_roles_code` (`code`),
-  CONSTRAINT `ck_roles_code` CHECK ((`code` in (_utf8mb4'APPLICANT',_utf8mb4'OPERATOR',_utf8mb4'ADMIN')))
+  CONSTRAINT `ck_roles_code` CHECK ((`code` in (_utf8mb4'APPLICANT',_utf8mb4'OPERATOR',_utf8mb4'MANAGER',_utf8mb4'ADMIN')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Хэрэглэгчийн эрх: APPLICANT, OPERATOR, ADMIN';
 
 CREATE TABLE `users` (
@@ -114,18 +114,22 @@ CREATE TABLE `visa_info_versions` (
   `version_no` int unsigned NOT NULL COMMENT 'Хувилбарын дугаар',
   `name_mn` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Монгол нэр',
   `description` text COLLATE utf8mb4_unicode_ci,
+  `source_org` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Эх байгууллага (BR-04; нийтлэхэд заавал — API)',
   `source_url` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Албан эх сурвалжийн холбоос',
   `verified_at` date DEFAULT NULL COMMENT 'Эх сурвалжтай тулгаж шалгасан огноо',
   `verified_by` bigint unsigned DEFAULT NULL COMMENT '→ users.user_id',
   `created_by` bigint unsigned NOT NULL COMMENT '→ users.user_id',
   `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT 'Үүсгэсэн огноо',
   `published_at` datetime(6) DEFAULT NULL COMMENT 'Нийтэлсэн огноо (NULL = ноорог)',
+  `published_by` bigint unsigned DEFAULT NULL COMMENT 'Нийтэлсэн менежер → users.user_id',
   PRIMARY KEY (`version_id`),
   UNIQUE KEY `uq_versions_type_no` (`visa_type_id`,`version_no`),
   KEY `ix_versions_published` (`visa_type_id`,`published_at`),
   KEY `fk_versions_creator` (`created_by`),
   KEY `fk_versions_verifier` (`verified_by`),
+  KEY `fk_versions_publisher` (`published_by`),
   CONSTRAINT `fk_versions_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `fk_versions_publisher` FOREIGN KEY (`published_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `fk_versions_type` FOREIGN KEY (`visa_type_id`) REFERENCES `visa_types` (`visa_type_id`),
   CONSTRAINT `fk_versions_verifier` FOREIGN KEY (`verified_by`) REFERENCES `users` (`user_id`),
   CONSTRAINT `ck_versions_publish` CHECK (((`published_at` is null) or ((`source_url` is not null) and (`verified_at` is not null))))
@@ -176,13 +180,15 @@ CREATE TABLE `applications` (
   `application_id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Анхдагч түлхүүр',
   `public_id` char(36) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Лавлах дугаар (жишээ: KR-20261105-XXXXXX)',
   `applicant_id` bigint unsigned NOT NULL COMMENT 'Мэдүүлэгч → users',
-  `assigned_operator_id` bigint unsigned DEFAULT NULL COMMENT 'Хуваарилагдсан оператор → users',
+  `assigned_operator_id` bigint unsigned DEFAULT NULL COMMENT 'Хуваарилагдсан оператор → users (зөвхөн менежер, идэвхтэй операторт — BR-11)',
+  `assigned_at` datetime(6) DEFAULT NULL COMMENT 'Хуваарилсан огноо',
   `version_id` bigint unsigned NOT NULL COMMENT 'Илгээх үеийн визийн мэдээллийн хувилбар',
   `idempotency_key` char(36) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Давхар илгээлтээс сэргийлэх түлхүүр (NFR-05)',
   `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT / SUBMITTED / IN_REVIEW / INCOMPLETE / COMPLETE / DELIVERED',
   `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT 'Үүсгэсэн огноо',
   `submitted_at` datetime(6) DEFAULT NULL COMMENT 'Илгээсэн огноо',
   `archived_at` datetime(6) DEFAULT NULL COMMENT 'Архивласан огноо',
+  `applicant_ref_note` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Мэдүүлэгчийн хувийн тэмдэглэл: «Миний албан ёсны мэдүүлгийн дугаар» (≤50, шалгахгүй; дотоод дугаартай холихгүй — BR-08)',
   `form_autosave_enc` varbinary(8192) DEFAULT NULL COMMENT 'Анкетын автомат хадгалсан ноорог (AES-256-GCM JSON)',
   `form_autosave_key_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `form_autosave_at` datetime(6) DEFAULT NULL,
@@ -541,6 +547,7 @@ CREATE TABLE `notifications` (
 INSERT INTO `roles` (`role_id`, `code`) VALUES (3,'ADMIN');
 INSERT INTO `roles` (`role_id`, `code`) VALUES (1,'APPLICANT');
 INSERT INTO `roles` (`role_id`, `code`) VALUES (2,'OPERATOR');
+INSERT INTO `roles` (`role_id`, `code`) VALUES (4,'MANAGER');
 INSERT INTO `document_types` (`code`, `name_mn`, `has_expiry`, `sort_order`, `is_active`) VALUES ('BANK_STATEMENT','Банкны хуулга / дансны үлдэгдэл',1,40,1);
 INSERT INTO `document_types` (`code`, `name_mn`, `has_expiry`, `sort_order`, `is_active`) VALUES ('EMPLOYMENT_CERT','Ажлын газрын тодорхойлолт',1,30,1);
 INSERT INTO `document_types` (`code`, `name_mn`, `has_expiry`, `sort_order`, `is_active`) VALUES ('FAMILY_CERT','Гэр бүлийн лавлагаа (гэрлэлт, төрсний)',1,50,1);

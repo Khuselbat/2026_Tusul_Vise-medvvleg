@@ -42,7 +42,7 @@ export async function withLock(name, fn) {
   }
 }
 
-/** Транзакц: алдаа гарвал бүх өөрчлөлтийг буцаана (UC-04 E4). */
+/** Транзакц: алдаа гарвал бүх өөрчлөлтийг буцаана (UC-03 E4). */
 export async function tx(fn) {
   const conn = await pool.getConnection();
   try {

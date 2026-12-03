@@ -38,7 +38,7 @@ test('Үе 1: нэмэлт материал, хүргүүлсэн, албан ү
   );
   await signIn(applicant, email, pw);
   await staffApiLogin(operator, 'operator@civiz.mn', 'Operator1234');
-  await staffApiLogin(admin, 'admin@civiz.mn', 'Admin1234');
+  await staffApiLogin(admin, 'manager@civiz.mn', 'Manager1234'); // хуваарилалт — менежер (BR-11)
 
   const { visas } = await ok(await applicant.request.get('/api/visas'));
   const versionId = visas.find((v) => v.code === 'C-3-9').versionId;
@@ -78,9 +78,11 @@ test('Үе 1: нэмэлт материал, хүргүүлсэн, албан ү
     );
   }
   await ok(await applicant.request.post(`/api/app/drafts/${ref}/submit`, { headers: H }));
-  const { operators } = await ok(await admin.request.get('/api/admin/assignments'));
+  const { operators } = await ok(await admin.request.get('/api/manager/assignments'));
   const opId = operators.find((o) => o.name === 'Оператор Сараа').id;
-  await ok(await admin.request.put(`/api/admin/assignments/${ref}`, { headers: H, data: { operatorId: opId, expectedOperatorId: null } }));
+  await ok(
+    await admin.request.put(`/api/manager/assignments/${ref}`, { headers: H, data: { operatorId: opId, expectedOperatorId: null } }),
+  );
   await ok(
     await operator.request.post(`/api/operator/applications/${ref}/reviews`, {
       headers: H,

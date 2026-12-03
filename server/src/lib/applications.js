@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { query, one } from '../db.js';
 import { decryptPassport, maskPassport } from './crypto.js';
 import { STATUS_LABEL } from './visa.js';
+import { safePortalUrl } from './portalUrl.js';
 
 export const today = () => new Date().toISOString().slice(0, 10);
 export const isoDate = (msg) =>
@@ -268,7 +269,7 @@ export async function loadApplicationDetail(appRow, { revealPassport, viewer = '
       name: appRow.name_mn,
       sourceUrl: appRow.source_url,
       verifiedAt: appRow.verified_at,
-      country: { iso: appRow.iso_code, name: appRow.country_name, officialResultUrl: appRow.official_result_url },
+      country: { iso: appRow.iso_code, name: appRow.country_name, officialResultUrl: safePortalUrl(appRow.official_result_url) },
     },
     applicantName: appRow.applicant_name,
     operatorName: appRow.operator_name ?? null,

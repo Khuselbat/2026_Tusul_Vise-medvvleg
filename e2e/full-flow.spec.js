@@ -1,10 +1,10 @@
-// Бүтэн урсгал: зочин → бүртгэл → анкет → файл → илгээх → админ хуваарилах → оператор үнэлэх → мэдүүлэгч харах.
-// UC-01, 02, 03, 04, 05, 07 + BR-08/09 (дотоод дугаар ≠ албан, "Дутуу" ≠ визийн шийдвэр).
+// Бүтэн урсгал: зочин → бүртгэл → анкет → файл → илгээх → менежер хуваарилах → оператор үнэлэх → мэдүүлэгч харах.
+// UC-01, 02, 03, 04, 06, 08 + BR-08/09 (дотоод дугаар ≠ албан, "Дутуу" ≠ визийн шийдвэр).
 import { test, expect } from '@playwright/test';
 import { uiLogin, mailToken } from './helpers.js';
 
 const DEMO = {
-  admin: { email: 'admin@civiz.mn', password: 'Admin1234' },
+  manager: { email: 'manager@civiz.mn', password: 'Manager1234' },
   operator: { email: 'operator@civiz.mn', password: 'Operator1234', name: 'Оператор Сараа' },
 };
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
@@ -35,7 +35,7 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   const password = 'E2eTest1234';
   const reason = 'Банкны хуулга сүүлийн 3 сарын байх шаардлагатай.';
 
-  // ── Зочин: визийн мэдээлэл (UC-03) ──
+  // ── Зочин: визийн мэдээлэл (UC-02) ──
   await page.goto('/visas');
   await page.getByRole('link', { name: /C-3-9/ }).first().click();
   await expect(page.getByText('Гадаад паспортын хуулбар')).toBeVisible();
@@ -57,7 +57,7 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   await login(page, email, password);
   await expect(page.getByText('баталгаажуулаагүй байна')).toHaveCount(0);
 
-  // ── Анкет (UC-04, FR-04) ──
+  // ── Анкет (UC-03, FR-04) ──
   await page.goto('/app/new');
   await page.getByRole('link', { name: 'Сонгох' }).first().click();
   await page.locator('#familyName').fill('Dorj');
@@ -92,9 +92,10 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   await expect(page.getByText('консулын визийн дугаар биш')).toBeVisible(); // BR-08
   await logout(page);
 
-  // ── Админ: операторт хуваарилах ──
-  await login(page, DEMO.admin.email, DEMO.admin.password);
-  await page.goto('/admin/assignments');
+  // ── Менежер: операторт хуваарилах (UC-08) ──
+  await login(page, DEMO.manager.email, DEMO.manager.password);
+  await expect(page).toHaveURL(/\/manager$/); // эрхээр нь чиглүүлнэ
+  await page.goto('/manager/assignments');
   const row = page.locator('tr', { hasText: ref });
   const select = row.getByLabel('Оператор');
   const opValue = await select.locator('option', { hasText: DEMO.operator.name }).getAttribute('value');
@@ -104,7 +105,7 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   await expect(page.locator('tr', { hasText: ref })).toHaveCount(0); // "Хуваарилаагүй" жагсаалтаас гарна
   await logout(page);
 
-  // ── Оператор: бүрдэл үнэлэх (UC-07) ──
+  // ── Оператор: бүрдэл үнэлэх (UC-06) ──
   await login(page, DEMO.operator.email, DEMO.operator.password);
   await page.locator('tr', { hasText: ref }).getByRole('link', { name: 'Шалгах' }).click();
   await expect(page.getByText('Гадаад паспортын хуулбар').first()).toBeVisible();
@@ -116,7 +117,7 @@ test('мэдүүлэгчээс оператор хүртэлх бүтэн урс
   await expect(page.getByText('Дутуу — нэмэлт материал шаардсан')).toBeVisible();
   await logout(page);
 
-  // ── Мэдүүлэгч: архиваас үр дүнгээ харах (UC-05) ──
+  // ── Мэдүүлэгч: архиваас үр дүнгээ харах (UC-04) ──
   await login(page, email, password);
   await page.goto('/app/applications');
   await page.locator('tr, .card', { hasText: ref }).getByRole('link').first().click();

@@ -6,7 +6,7 @@ import { pool, one, query } from '../src/db.js';
 import { config } from '../src/config.js';
 import { setup, login, client, newApplicant, submitApplication, assign, review, validForm, DEMO, PDF, uuid } from './helpers.js';
 
-let app, ids, admin, op, op2, me, other;
+let app, ids, admin, manager, op, op2, me, other;
 const binary = (r) =>
   r.buffer(true).parse((res, cb) => {
     const chunks = [];
@@ -17,6 +17,7 @@ const binary = (r) =>
 before(async () => {
   ({ app, ids } = await setup());
   admin = await login(app, DEMO.admin);
+  manager = await login(app, DEMO.manager);
   op = await login(app, DEMO.operator);
   op2 = await login(app, DEMO.operator2);
   me = (await newApplicant(app, 's4me')).c;
@@ -74,7 +75,7 @@ describe('Операторын ажлын жагсаалт', () => {
     refs = [];
     for (let i = 0; i < 3; i += 1) {
       const r = await submitApplication(me, ids);
-      await assign(admin, r, ids.opId);
+      await assign(manager, r, ids.opId);
       refs.push(r);
     }
   });
@@ -103,15 +104,15 @@ describe('Олноор хуваарилах', () => {
     const refs = [];
     for (let i = 0; i < 3; i += 1) refs.push(await submitApplication(other, ids));
     // Нэгийг нь өөр админ түрүүлж хуваарилсан (зэрэгцээ)
-    await assign(admin, refs[1], ids.op2Id);
+    await assign(manager, refs[1], ids.op2Id);
     const items = refs.map((publicId) => ({ publicId, expectedOperatorId: null }));
-    const bad = await admin.put('/api/admin/assignments', { operatorId: ids.opId, items });
+    const bad = await manager.put('/api/manager/assignments', { operatorId: ids.opId, items });
     assert.equal(bad.status, 409);
     assert.deepEqual(bad.body.error.conflicts, [refs[1]]);
     const st = await query('SELECT public_id, assigned_operator_id FROM applications WHERE public_id IN (?)', [refs]);
     assert.equal(st.find((x) => x.public_id === refs[0]).assigned_operator_id, null, 'буцаагдсан');
 
-    const ok = await admin.put('/api/admin/assignments', {
+    const ok = await manager.put('/api/manager/assignments', {
       operatorId: ids.opId,
       items: [
         { publicId: refs[0], expectedOperatorId: null },
@@ -124,14 +125,18 @@ describe('Олноор хуваарилах', () => {
     assert.ok(after.every((x) => x.assigned_operator_id === ids.opId && x.status === 'IN_REVIEW'));
     assert.ok((await op.get('/api/notifications')).body.items.filter((n) => n.kind === 'APP_ASSIGNED').length >= 3);
 
-    assert.equal((await op.put('/api/admin/assignments', { operatorId: ids.opId, items })).status, 403);
-    assert.equal((await me.put('/api/admin/assignments', { operatorId: ids.opId, items })).status, 403);
+    assert.equal((await op.put('/api/manager/assignments', { operatorId: ids.opId, items })).status, 403);
+    assert.equal((await me.put('/api/manager/assignments', { operatorId: ids.opId, items })).status, 403);
     const many = Array.from({ length: 101 }, (_, i) => ({ publicId: `KR-X-${i}`, expectedOperatorId: null }));
-    assert.equal((await admin.put('/api/admin/assignments', { operatorId: ids.opId, items: many })).status, 400);
+    assert.equal((await manager.put('/api/manager/assignments', { operatorId: ids.opId, items: many })).status, 400);
     assert.equal(
-      (await admin.put('/api/admin/assignments', { operatorId: ids.adminId, items: [{ publicId: refs[0], expectedOperatorId: ids.opId }] }))
-        .status,
-      400,
+      (
+        await manager.put('/api/manager/assignments', {
+          operatorId: ids.adminId,
+          items: [{ publicId: refs[0], expectedOperatorId: ids.opId }],
+        })
+      ).status,
+      409, // UC-08 E2: идэвхтэй оператор биш → 409
       'оператор биш',
     );
   });
@@ -139,7 +144,7 @@ describe('Олноор хуваарилах', () => {
 
 describe('Статистик', () => {
   test('долоо хоног/сараар нэгтгэл; хувийн мэдээлэл, лавлах дугаар агуулахгүй; админ л', async () => {
-    const w = await admin.get('/api/admin/stats?period=week&count=12');
+    const w = await manager.get('/api/manager/stats?period=week&count=12');
     assert.equal(w.status, 200);
     assert.equal(w.body.series.length, 12);
     // Сүүлийн 7 хоногийнх бүгд 12 долоо хоногийн цувралд орно; нийт илгээлтээс хэтрэхгүй
@@ -155,11 +160,11 @@ describe('Статистик', () => {
     assert.ok(!/KR-\d{8}-/.test(json), 'лавлах дугаар байхгүй');
     assert.ok(!json.includes('@'), 'имэйл байхгүй');
     assert.ok(!json.includes('Saran') && !json.includes('SARAN'), 'мэдүүлэгчийн нэр байхгүй');
-    const m = await admin.get('/api/admin/stats?period=month&count=6');
+    const m = await manager.get('/api/manager/stats?period=month&count=6');
     assert.equal(m.body.series.length, 6);
     assert.match(m.body.series[0].bucket, /^\d{4}-\d{2}$/);
-    assert.equal((await op.get('/api/admin/stats')).status, 403);
-    assert.equal((await admin.get('/api/admin/stats?period=year')).status, 400);
+    assert.equal((await op.get('/api/manager/stats')).status, 403);
+    assert.equal((await manager.get('/api/manager/stats?period=year')).status, 400);
   });
 });
 
@@ -174,19 +179,20 @@ describe('Олон улс — код өөрчлөхгүй, тохиргоого�
     assert.equal(c.status, 201, JSON.stringify(c.body));
     const t = await admin.post('/api/admin/visa-types', { countryId: c.body.id, code: 'TEMP-VISITOR', isActive: true });
     assert.equal(t.status, 201, JSON.stringify(t.body));
-    const v = await admin.post(`/api/admin/visa-types/${t.body.id}/versions`, {
+    const v = await manager.post(`/api/manager/visa-types/${t.body.id}/versions`, {
       nameMn: 'Богино хугацааны зочин (туршилт)',
+      sourceOrg: 'Japan MOFA',
       sourceUrl: 'https://www.mofa.go.jp/j_info/visit/visa/short/index.html',
       verifiedAt: '2026-11-01',
     });
     const vid = v.body.id;
-    const rq = await admin.post(`/api/admin/versions/${vid}/requirements`, {
+    const rq = await manager.post(`/api/manager/versions/${vid}/requirements`, {
       code: 'PASSPORT_COPY',
       title: 'Паспортын хуулбар',
       isRequired: true,
     });
     assert.equal(rq.status, 201);
-    assert.equal((await admin.post(`/api/admin/versions/${vid}/publish`)).status, 200);
+    assert.equal((await manager.post(`/api/manager/versions/${vid}/publish`)).status, 200);
 
     // Тохиргоонд ороогүй үед харагдана, гэхдээ мэдүүлэг авахгүй (BR-03)
     const pub = (await client(app).get(`/api/visas/${vid}`)).body.visa;
@@ -205,7 +211,7 @@ describe('Олон улс — код өөрчлөхгүй, тохиргоого�
       assert.equal(s.status, 201, JSON.stringify(s.body));
       const countries = (await client(app).get('/api/countries')).body.countries;
       assert.ok(countries.find((x) => x.iso === 'JP').submittable);
-      await assign(admin, d.body.publicId, ids.opId);
+      await assign(manager, d.body.publicId, ids.opId);
       await review(op, d.body.publicId, 'COMPLETE');
     } finally {
       config.submittableCountries.splice(config.submittableCountries.indexOf('JP'), 1);
