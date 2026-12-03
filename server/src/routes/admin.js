@@ -6,6 +6,7 @@ import { query, one, tx } from '../db.js';
 import { wrap, parse, notFound, conflict, badRequest } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
 import { loadCards } from '../lib/cards.js';
+import { safePortalUrl } from '../lib/portalUrl.js';
 import { requireRole, revokeSessions } from '../middleware/auth.js';
 import { passwordSchema } from './auth.js';
 
@@ -22,7 +23,8 @@ const httpsUrl = z
   .trim()
   .max(2048)
   .url('URL буруу байна.')
-  .refine((u) => u.startsWith('https://'), 'Зөвхөн HTTPS холбоос зөвшөөрнө.');
+  .refine((u) => u.startsWith('https://'), 'Зөвхөн HTTPS холбоос зөвшөөрнө.')
+  .refine((u) => !!safePortalUrl(u), 'Холбоос хүчингүй байна (нэвтрэх нэр/нууц үг агуулахгүй).');
 const optionalHttpsUrl = z.union([httpsUrl, z.literal('').transform(() => null), z.null()]).optional();
 const idParam = (v) => {
   const n = Number(v);
@@ -96,7 +98,11 @@ async function saveCountry(req, res, id) {
   try {
     const key = await tx(async (q) => {
       let cid = id;
+      let urlChanged = false;
       if (id) {
+        const prev = (await q('SELECT official_result_url FROM countries WHERE country_id = ? FOR UPDATE', [id]))[0];
+        if (!prev) throw notFound('Улс олдсонгүй.');
+        urlChanged = (prev.official_result_url ?? null) !== (d.officialResultUrl ?? null);
         const u = await q('UPDATE countries SET iso_code=?, name_mn=?, service_status=?, official_result_url=? WHERE country_id=?', [
           d.isoCode,
           d.nameMn,
@@ -116,6 +122,8 @@ async function saveCountry(req, res, id) {
         ).insertId;
       }
       await audit(req, { action: id ? 'COUNTRY_UPDATE' : 'COUNTRY_CREATE', entityType: 'country', entityKey: d.isoCode }, q);
+      // UC-05/UC-09: албан хариуны порталын холбоос өөрчлөгдсөнийг тусад нь (URL-ийг өөрийг нь биш) тэмдэглэнэ
+      if (urlChanged) await audit(req, { action: 'COUNTRY_RESULT_URL_UPDATE', entityType: 'country', entityKey: d.isoCode }, q);
       return cid;
     });
     res.status(id ? 200 : 201).json({ id: key });

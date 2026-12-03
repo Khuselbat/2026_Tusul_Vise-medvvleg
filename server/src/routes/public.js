@@ -3,6 +3,7 @@ import { query, one } from '../db.js';
 import { wrap, notFound } from '../lib/errors.js';
 import { LATEST_PUBLISHED, canApply, applyBlockReason } from '../lib/visa.js';
 import { config } from '../config.js';
+import { safePortalUrl } from '../lib/portalUrl.js';
 
 const r = Router();
 
@@ -21,7 +22,8 @@ r.get(
         name: c.name_mn,
         status: c.service_status,
         submittable: c.service_status === 'ACTIVE' && config.submittableCountries.includes(c.iso_code),
-        officialResultUrl: c.official_result_url,
+        // UC-05: зөвхөн хүчинтэй http(s) холбоос гадагш (javascript:/data: г.м. → null)
+        officialResultUrl: safePortalUrl(c.official_result_url),
       })),
     });
   }),

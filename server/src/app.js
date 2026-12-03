@@ -17,6 +17,7 @@ import adminRoutes from './routes/admin.js';
 import managerRoutes from './routes/manager.js';
 import supplementRoutes from './routes/supplements.js';
 import officialResultRoutes from './routes/officialResults.js';
+import resultCheckRoutes from './routes/resultCheck.js';
 import importRoutes from './routes/imports.js';
 import notificationRoutes from './routes/notifications.js';
 import privacyRoutes from './routes/privacy.js';
@@ -94,6 +95,7 @@ export function createApp({ logger = defaultLogger } = {}) {
   app.use('/api/app', applicantRoutes);
   app.use('/api/app', supplementRoutes);
   app.use('/api/app', officialResultRoutes);
+  app.use('/api/app', resultCheckRoutes);
   app.use('/api/app', importRoutes);
   app.use('/api/app', profileRoutes);
   app.use('/api/notifications', notificationRoutes);
