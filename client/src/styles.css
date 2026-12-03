@@ -2277,7 +2277,8 @@ dl.kv dd {
   height: auto;
   aspect-ratio: 220 / 180;
 }
-.op .row-actions {
+.op .row-actions,
+.check-grid .row-actions {
   gap: var(--sp-3);
 }
 .hero-more {
@@ -2897,21 +2898,27 @@ details.accordion > .accordion-body {
   }
 }
 
-/* UC-05 /app/official-result — алхамтай заавар ба энгийн жагсаалт */
-.howto {
-  margin: 0 0 var(--sp-4);
-  padding-left: var(--sp-6);
-  display: grid;
-  gap: var(--sp-3);
+/* UC-05 /app/official-result — нүүрний ★ #check-тэй ижил <VisaResultCheck /> самбар (.op-check-ийн дэвсгэр) */
+.check-panel {
+  padding: var(--sp-6);
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line));
+  border-radius: var(--radius);
 }
-.howto li::marker {
-  color: var(--primary);
-  font-weight: 700;
-}
-.plain-list {
-  list-style: none;
-  margin-bottom: 0;
-  padding: 0;
-  display: grid;
+.check-panel-title {
+  display: flex;
+  align-items: center;
   gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+}
+.check-panel-title .icon {
+  color: var(--brand);
+}
+.check-panel .lead {
+  margin: 0 0 var(--sp-5);
+  color: var(--ink-2);
+}
+@media (max-width: 860px) {
+  .check-panel {
+    padding: var(--sp-4);
+  }
 }

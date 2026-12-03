@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, qs } from '../../api.js';
 import {
@@ -17,11 +17,13 @@ import {
   fmtDate,
   useToast,
 } from '../../components/ui.jsx';
-import { resultNotice, ResultNotes, usePortal } from '../../components/officialPortal.jsx';
+import VisaResultCheck from '../../components/VisaResultCheck.jsx';
+import Icon from '../../components/Icon.jsx';
 import { t } from '../../i18n.js';
 
-// Зураг 57 / UC-05 Албан хариуг удирдах (FR-09, BR-08, BR-09) — статик заавар + Korea Visa Portal-ын холбоос.
-// Систем визийн хариуг татахгүй, шийдвэр харуулахгүй; хувийн мэдээллийг URL-д дамжуулахгүй.
+// Зураг 57 / UC-05 Албан хариуг удирдах (FR-09, BR-08, BR-09).
+// Дээр нь нүүр хуудасны ★ "Визийн хариу шалгах"-тай ижил <VisaResultCheck /> (мэдээлэл зөвхөн хөтөчид, порталын холбоос л);
+// доор нь мэдүүлэгчийн өөрийн мэдүүлэг (дотоод дугаар ≠ албан, бүрдлийн төлөв, хувийн тэмдэглэл).
 // ?app=<дотоод дугаар> — мэдүүлгийн хуудаснаас урьдчилан сонгоно (зөвхөн өөрийн мэдүүлэг; бусдынх → сервер 404).
 
 const REVIEW = {
@@ -48,6 +50,7 @@ function useResultCheck(app) {
 
 function RefNote({ application, onSaved }) {
   const toast = useToast();
+  const uid = useId().replace(/:/g, '');
   const [v, setV] = useState(application.myOfficialRefNote || '');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -73,11 +76,11 @@ function RefNote({ application, onSaved }) {
     <form className="stack mt" onSubmit={save} noValidate>
       <Field
         label={t('Миний албан ёсны мэдүүлгийн дугаар (хувийн тэмдэглэл)')}
-        htmlFor="refnote"
+        htmlFor={`refnote${uid}`}
         error={err}
         hint={t('Зөвхөн танд харагдана. Систем шалгахгүй, порталд дамжуулахгүй. Дотоод дугаартай холихгүй.')}
       >
-        <input id="refnote" value={v} maxLength={50} autoComplete="off" onChange={(e) => setV(e.target.value)} />
+        <input id={`refnote${uid}`} value={v} maxLength={50} autoComplete="off" onChange={(e) => setV(e.target.value)} />
       </Field>
       <div>
         <Button type="submit" variant="ghost" loading={busy}>
@@ -88,23 +91,85 @@ function RefNote({ application, onSaved }) {
   );
 }
 
+function MyApplications({ data, appParam, onChoose }) {
+  const uid = useId().replace(/:/g, '');
+  const [notes, setNotes] = useState({});
+  const apps = data.applications;
+  const selRef = data.selected || (appParam && !data.notFound ? appParam : null) || apps[0]?.internalRef || '';
+  const sel = apps.find((a) => a.internalRef === selRef);
+  const selNote = sel ? (sel.internalRef in notes ? notes[sel.internalRef] : sel.myOfficialRefNote) : null;
+  return (
+    <Card className="mt">
+      <h2>{t('Миний мэдүүлэг')}</h2>
+      {data.notFound && <Alert tone="warn">{t('Сонгосон мэдүүлэг олдсонгүй. Жагсаалтаас сонгоно уу.')}</Alert>}
+      {apps.length === 0 ? (
+        <Empty
+          title={t('Мэдүүлэг байхгүй: эхлээд шинэ мэдүүлэг илгээнэ үү')}
+          action={<LinkButton to="/app/new">{t('Шинэ мэдүүлэг')}</LinkButton>}
+        >
+          {t('Порталыг мэдүүлэггүйгээр ч нээж болно.')}
+        </Empty>
+      ) : (
+        <>
+          <Field label={t('Мэдүүлэг сонгох')} htmlFor={`app${uid}`}>
+            <select id={`app${uid}`} value={selRef} onChange={(e) => onChoose(e.target.value)}>
+              {apps.map((a) => (
+                <option key={a.internalRef} value={a.internalRef}>
+                  {`${a.internalRef} · ${a.visaCode} · ${fmtDate(a.submittedAt)}`}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {sel && (
+            <>
+              <DL
+                items={[
+                  [
+                    t('Дотоод лавлах дугаар'),
+                    <span key="ref" className="mono">
+                      {sel.internalRef}
+                    </span>,
+                  ],
+                  [t('Визийн төрөл'), `${sel.visaCode} — ${sel.visaName}`],
+                  [t('Илгээсэн огноо'), fmtDate(sel.submittedAt)],
+                  [
+                    t('Бүрдлийн төлөв (дотоод)'),
+                    <Badge key="rv" tone={REVIEW[sel.review].tone}>
+                      {REVIEW[sel.review].label()}
+                    </Badge>,
+                  ],
+                ]}
+              />
+              <Alert tone="warn">
+                <strong>{t('Энэ нь дотоод дугаар, албан ёсны визийн мэдүүлгийн дугаар биш.')}</strong>{' '}
+                {t('Порталд БНСУ-ын байгууллагаас олгосон дугаараа оруулна. «Бүрэн/Дутуу» нь материалын бүрдэл — визийн шийдвэр биш.')}
+              </Alert>
+              <RefNote
+                application={{ ...sel, myOfficialRefNote: selNote }}
+                onSaved={(v) => setNotes((m) => ({ ...m, [sel.internalRef]: v }))}
+              />
+            </>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
 export default function OfficialResult() {
   const [sp, setSp] = useSearchParams();
   const appParam = sp.get('app') || undefined;
   const { data, error, loading, reload } = useResultCheck(appParam);
-  const portal = usePortal();
-  const [notes, setNotes] = useState({});
-  const apps = data?.applications || [];
-  const selRef = data?.selected || (appParam && !data?.notFound ? appParam : null) || apps[0]?.internalRef || '';
-  const sel = apps.find((a) => a.internalRef === selRef);
-  const selNote = sel ? (sel.internalRef in notes ? notes[sel.internalRef] : sel.myOfficialRefNote) : null;
+  const visas = useAsync(() => api.get('/api/visas'), []);
+  const headId = useId().replace(/:/g, '');
+  // <VisaResultCheck />-д нүүр хуудастай ижил хэлбэр: { status, officialResultUrl } (URL-ийг сервер шалгасан — lib/portalUrl.js)
+  const countries = (data?.portals || []).map((p) => ({ iso: p.iso, name: p.name, status: p.status, officialResultUrl: p.url }));
+  const kr = data?.portals.find((p) => p.status === 'ACTIVE');
   const choose = (ref) => {
     const n = new URLSearchParams(sp);
     n.set('app', ref);
     setSp(n, { replace: true });
   };
-  const kr = data?.portals.find((p) => p.status === 'ACTIVE');
-  const others = (data?.portals || []).filter((p) => p !== kr);
 
   return (
     <Page
@@ -112,130 +177,29 @@ export default function OfficialResult() {
       title={t('Албан ёсны үр дүн шалгах')}
       subtitle={t('Визийн шийдвэрийг эрх бүхий байгууллага гаргана; хариуг албан ёсны порталаас шалгана')}
     >
-      <Alert tone="info">
-        {t('Энэ систем виз олгохгүй, визийн шийдвэр гаргахгүй. Албан ёсны хариуг зөвхөн Korea Visa Portal дээрээс шалгана.')}
-      </Alert>
-      <ErrorBox error={error} onRetry={reload} />
+      <ErrorBox error={error || visas.error} onRetry={error ? reload : visas.reload} />
       {loading ? (
         <Skeleton rows={4} />
       ) : (
         data && (
           <>
-            <div className="grid grid-2">
-              <Card>
-                <h2 id="steps-h">{t('Хэрхэн шалгах вэ')}</h2>
-                <ol className="howto" aria-labelledby="steps-h">
-                  <li>
-                    {t(
-                      'Бэлдэх: гадаад паспортын дугаар, төрсөн огноо, БНСУ-ын эрх бүхий байгууллагаас (ЭСЯ/KVAC) олгосон албан ёсны мэдүүлгийн дугаар — хүлээн авсан баримт дээр бий.',
-                    )}
-                  </li>
-                  <li>{t('«Албан ёсны порталд шалгах» товчоор Korea Visa Portal-ын хариу шалгах хуудсыг шинэ цонхонд нээнэ.')}</li>
-                  <li>{t('Порталд мэдүүлгийн төрлөө сонгоод мэдээллээ паспорт дээрх бичлэгтэй яг ижлээр (латинаар) оруулна.')}</li>
-                  <li>{t('Хариуг порталаас уншина. Энэ систем хариуг татахгүй, хадгалахгүй.')}</li>
-                </ol>
-                <p className="small muted mb0">{resultNotice()}</p>
-              </Card>
-
-              <Card>
-                <h2>{t('Миний мэдүүлэг')}</h2>
-                {data.notFound && <Alert tone="warn">{t('Сонгосон мэдүүлэг олдсонгүй. Жагсаалтаас сонгоно уу.')}</Alert>}
-                {apps.length === 0 ? (
-                  <Empty
-                    title={t('Мэдүүлэг байхгүй: эхлээд шинэ мэдүүлэг илгээнэ үү')}
-                    action={<LinkButton to="/app/new">{t('Шинэ мэдүүлэг')}</LinkButton>}
-                  >
-                    {t('Порталыг мэдүүлэггүйгээр ч нээж болно.')}
-                  </Empty>
-                ) : (
-                  <>
-                    <Field label={t('Мэдүүлэг сонгох')} htmlFor="app">
-                      <select id="app" value={selRef} onChange={(e) => choose(e.target.value)}>
-                        {apps.map((a) => (
-                          <option key={a.internalRef} value={a.internalRef}>
-                            {`${a.internalRef} · ${a.visaCode} · ${fmtDate(a.submittedAt)}`}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    {sel && (
-                      <>
-                        <DL
-                          items={[
-                            [
-                              t('Дотоод лавлах дугаар'),
-                              <span key="ref" className="mono">
-                                {sel.internalRef}
-                              </span>,
-                            ],
-                            [t('Визийн төрөл'), `${sel.visaCode} — ${sel.visaName}`],
-                            [t('Илгээсэн огноо'), fmtDate(sel.submittedAt)],
-                            [
-                              t('Бүрдлийн төлөв (дотоод)'),
-                              <Badge key="rv" tone={REVIEW[sel.review].tone}>
-                                {REVIEW[sel.review].label()}
-                              </Badge>,
-                            ],
-                          ]}
-                        />
-                        <Alert tone="warn">
-                          <strong>{t('Энэ нь дотоод дугаар, албан ёсны визийн мэдүүлгийн дугаар биш.')}</strong>{' '}
-                          {t(
-                            'Порталд БНСУ-ын байгууллагаас олгосон дугаараа оруулна. «Бүрэн/Дутуу» нь материалын бүрдэл — визийн шийдвэр биш.',
-                          )}
-                        </Alert>
-                        <RefNote
-                          application={{ ...sel, myOfficialRefNote: selNote }}
-                          onSaved={(v) => setNotes((m) => ({ ...m, [sel.internalRef]: v }))}
-                        />
-                      </>
-                    )}
-                  </>
+            <section className="op-check check-panel" aria-labelledby={`h${headId}`}>
+              <h2 id={`h${headId}`} className="check-panel-title">
+                <Icon name="check" size={20} />
+                {t('Визийн хариу шалгах')}
+              </h2>
+              <p className="lead">
+                {t(
+                  'Визийнхээ хариуг эндээс шалгана уу. Мэдээллээ бэлдээд албан ёсны порталаар шалгана — хариуг эрх бүхий байгууллага гаргана.',
                 )}
-              </Card>
-            </div>
-
-            <Card className="mt">
-              <h2>{t('Албан ёсны портал')}</h2>
-              {kr ? (
-                <div className="stack">
-                  <p className="mb0">
-                    <strong>{kr.name}</strong> — Korea Visa Portal{' '}
-                    {kr.url && <span className="small muted">({new URL(kr.url).hostname})</span>}
-                  </p>
-                  {kr.problem && <Alert tone="danger">{PROBLEM[kr.problem]?.() || PROBLEM.INVALID()}</Alert>}
-                  {portal.error}
-                  <div>
-                    <Button disabled={!kr.url} aria-describedby={kr.problem ? undefined : 'portal-note'} onClick={() => portal.ask(kr)}>
-                      {t('Албан ёсны порталд шалгах ↗')}
-                    </Button>
-                  </div>
-                  <p id="portal-note" className="small muted mb0">
-                    {t('Шинэ цонхонд нээгдэнэ. Паспорт, анкет, файлын мэдээллийг холбоосоор дамжуулахгүй.')}
-                  </p>
-                </div>
-              ) : (
-                <Alert tone="danger">{PROBLEM.MISSING()}</Alert>
-              )}
-              {others.length > 0 && (
-                <ul className="plain-list mt" aria-label={t('Бусад улс')}>
-                  {others.map((c) => (
-                    <li key={c.iso}>
-                      {c.name} <Badge tone="muted">{t('Тун удахгүй')}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card className="mt">
-              <h2>{t('Анхаарах')}</h2>
-              <ResultNotes />
-            </Card>
+              </p>
+              {(!kr || kr.problem) && <Alert tone="danger">{PROBLEM[kr?.problem]?.() || PROBLEM.MISSING()}</Alert>}
+              <VisaResultCheck countries={countries} visas={visas.data?.visas || []} loading={visas.loading} />
+            </section>
+            <MyApplications data={data} appParam={appParam} onChoose={choose} />
           </>
         )
       )}
-      {portal.dialog}
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 // UC-05 Албан хариуг удирдах — /app/official-result: заавар, өөрийн мэдүүлэг сонгох (урьдчилан сонголт),
 // BR-08 анхааруулга, порталыг Confirm-оор шинэ цонхонд нээх, URL байхгүй үеийн идэвхгүй төлөв, хүртээмж (axe 0).
-/* global window -- page.evaluate() дотор браузерт ажиллана */
+/* global window, document -- page.evaluate() дотор браузерт ажиллана */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { uiLogin, staffApiLogin, mailToken, H } from './helpers.js';
@@ -79,7 +79,31 @@ test('UC-05: хоосон төлөв, урьдчилан сонголт, BR-08, 
   else await page.goto('/app/official-result'); // гар утсанд цэс хаалттай
   await expect(page).toHaveURL(/\/app\/official-result/);
   await expect(page.getByText('Мэдүүлэг байхгүй: эхлээд шинэ мэдүүлэг илгээнэ үү')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Хэрхэн шалгах вэ' })).toBeVisible();
+  // Нүүр хуудасны ★ #check-тэй ижил <VisaResultCheck /> (талбарууд, баруун самбар)
+  await expect(page.getByRole('heading', { name: 'Визийн хариу шалгах' })).toBeVisible();
+  for (const l of ['Мэдүүлгийн төрөл', 'Паспортын дугаар', 'Англи нэр', 'Төрсөн огноо'])
+    await expect(page.getByLabel(l, { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Хүлээн авсан дугаар' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Порталд юу оруулах вэ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Анхаарах' })).toBeVisible();
+  await expect(page.getByText('Порталд хариу олдоогүй нь шийдвэр гарсан гэсэн үг биш', { exact: false })).toBeVisible();
+  // Маягтын мэдээлэл сервер рүү явахгүй
+  const sent = [];
+  page.on('request', (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() || ''}`));
+  const form = page.locator('.check-form');
+  await form.getByLabel('Мэдүүлгийн төрөл').selectOption({ index: 1 });
+  await form.getByRole('textbox', { name: 'Паспортын дугаар' }).fill('E7654321');
+  await form.getByLabel('Англи нэр').fill('BAT BOLD');
+  await form.getByLabel('Төрсөн огноо').fill('1990-05-17');
+  await form.getByRole('button', { name: 'Хариу шалгахад бэлдэх' }).click();
+  await expect(form.getByText('Мэдээлэл бэлэн — албан порталаар шалгана уу')).toBeVisible();
+  expect(sent.filter((x) => /E7654321|BAT BOLD|1990-05-17/.test(x))).toEqual([]);
+  // id давхцахгүй (useId)
+  const dupIds = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    return ids.filter((x, i) => ids.indexOf(x) !== i);
+  });
+  expect(dupIds).toEqual([]);
   await audit(page, 'official-result empty');
 
   // Хоёр мэдүүлэг; хоёр дахийнх нь илгээсэн хуудаснаас урьдчилан сонгогдоно
@@ -110,7 +134,10 @@ test('UC-05: хоосон төлөв, урьдчилан сонголт, BR-08, 
 
   // Портал: баталгаажуулах цонх → шинэ цонх; холбоосонд хувийн мэдээлэл (query) нэмэхгүй
   await page.goto(`/app/official-result?app=${refs[1]}`);
-  await page.getByRole('button', { name: /Албан ёсны порталд шалгах/ }).click();
+  await page
+    .locator('.check-aside')
+    .getByRole('button', { name: /Албан порталаар шалгах/ })
+    .click();
   const dlg = page.getByRole('dialog');
   await expect(dlg).toContainText('Та гаднын албан ёсны сайт руу шилжиж байна.');
   await audit(page, 'official-result confirm');
@@ -145,7 +172,7 @@ test('UC-05: порталын холбоос тохируулаагүй бол �
   try {
     await page.goto('/app/official-result');
     await expect(page.getByText('Албан ёсны порталын холбоос тохируулаагүй байна. Админд хандана уу.')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Албан ёсны порталд шалгах/ })).toBeDisabled();
+    await expect(page.locator('.check-aside').getByRole('button', { name: /Албан порталаар шалгах/ })).toBeDisabled();
     await audit(page, 'official-result missing url');
   } finally {
     expect((await put(kr.officialResultUrl || PORTAL)).ok()).toBeTruthy();
@@ -168,7 +195,10 @@ test('UC-05: шинэ цонх нээгдээгүй (popup blocker) бол «П�
     window.open = () => null; // хөтөч цонхыг хаасан мэт
   });
   await page.goto('/app/official-result');
-  await page.getByRole('button', { name: /Албан ёсны порталд шалгах/ }).click();
+  await page
+    .locator('.check-aside')
+    .getByRole('button', { name: /Албан порталаар шалгах/ })
+    .click();
   await page.getByRole('dialog').getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
   const alert = page.getByText('Портал нээгдсэнгүй, дараа дахин оролдоно уу.');
   await expect(alert).toBeVisible();
