@@ -33,14 +33,16 @@ import MyReviews from './pages/operator/MyReviews.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import Countries from './pages/admin/Countries.jsx';
 import VisaTypes from './pages/admin/VisaTypes.jsx';
-import Versions from './pages/admin/Versions.jsx';
-import VersionEdit from './pages/admin/VersionEdit.jsx';
-import Requirements from './pages/admin/Requirements.jsx';
 import Users from './pages/admin/Users.jsx';
-import Assignments from './pages/admin/Assignments.jsx';
-import Audit from './pages/admin/Audit.jsx';
 import DeletionRequests from './pages/admin/DeletionRequests.jsx';
-import Stats from './pages/admin/Stats.jsx';
+import ManagerDashboard from './pages/manager/Dashboard.jsx';
+import VisaInfo from './pages/manager/VisaInfo.jsx';
+import Versions from './pages/manager/Versions.jsx';
+import VersionEdit from './pages/manager/VersionEdit.jsx';
+import Requirements from './pages/manager/Requirements.jsx';
+import Assignments from './pages/manager/Assignments.jsx';
+import Audit from './pages/manager/Audit.jsx';
+import Stats from './pages/manager/Stats.jsx';
 import { t } from './i18n.js';
 const guard = (role, el) => <RequireRole role={role}>{el}</RequireRole>;
 // Зочны нүүр — нэг урт хуудас; нэвтэрсэн хэрэглэгчид өмнөх нүүр хэвээр
@@ -122,16 +124,21 @@ export default function App() {
         <Route path="/admin" element={guard('ADMIN', <AdminDashboard />)} />
         <Route path="/admin/countries" element={guard('ADMIN', <Countries />)} />
         <Route path="/admin/visa-types" element={guard('ADMIN', <VisaTypes />)} />
-        <Route path="/admin/visa-types/:id/versions" element={guard('ADMIN', <Versions />)} />
-        <Route path="/admin/visa-types/:id/versions/new" element={guard('ADMIN', <VersionEdit />)} />
-        <Route path="/admin/versions/:versionId" element={guard('ADMIN', <VersionEdit />)} />
-        <Route path="/admin/versions/:id/requirements" element={guard('ADMIN', <Requirements />)} />
         <Route path="/admin/users" element={guard('ADMIN', <Users />)} />
-        <Route path="/admin/assignments" element={guard('ADMIN', <Assignments />)} />
-        <Route path="/admin/audit" element={guard('ADMIN', <Audit />)} />
-        <Route path="/admin/stats" element={guard('ADMIN', <Stats />)} />
         <Route path="/admin/deletion-requests" element={guard('ADMIN', <DeletionRequests />)} />
         <Route path="/admin/profile" element={guard('ADMIN', <Profile />)} />
+
+        {/* Менежер — Зураг 64, 65, 67–69 (UC-07, UC-08) */}
+        <Route path="/manager" element={guard('MANAGER', <ManagerDashboard />)} />
+        <Route path="/manager/visa-types" element={guard('MANAGER', <VisaInfo />)} />
+        <Route path="/manager/visa-types/:id/versions" element={guard('MANAGER', <Versions />)} />
+        <Route path="/manager/visa-types/:id/versions/new" element={guard('MANAGER', <VersionEdit />)} />
+        <Route path="/manager/versions/:versionId" element={guard('MANAGER', <VersionEdit />)} />
+        <Route path="/manager/versions/:id/requirements" element={guard('MANAGER', <Requirements />)} />
+        <Route path="/manager/assignments" element={guard('MANAGER', <Assignments />)} />
+        <Route path="/manager/audit" element={guard('MANAGER', <Audit />)} />
+        <Route path="/manager/stats" element={guard('MANAGER', <Stats />)} />
+        <Route path="/manager/profile" element={guard('MANAGER', <Profile />)} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

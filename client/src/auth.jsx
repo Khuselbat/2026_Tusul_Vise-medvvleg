@@ -7,11 +7,13 @@ const AuthCtx = createContext(null);
 export const HOME_BY_ROLE = {
   APPLICANT: '/app',
   OPERATOR: '/operator',
+  MANAGER: '/manager',
   ADMIN: '/admin',
 };
 export const ROLE_LABEL = {
   APPLICANT: t('Мэдүүлэгч'),
   OPERATOR: t('Оператор'),
+  MANAGER: t('Менежер'),
   ADMIN: t('Админ'),
 };
 export function AuthProvider({ children }) {

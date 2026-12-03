@@ -20,12 +20,12 @@ export default function Versions() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { data, error, loading, reload } = useAsync(() => api.get(`/api/admin/visa-types/${id}/versions`), [id]);
+  const { data, error, loading, reload } = useAsync(() => api.get(`/api/manager/visa-types/${id}/versions`), [id]);
   const [busy, setBusy] = useState(null);
   async function copy(v) {
     setBusy(v.id);
     try {
-      const r = await api.post(`/api/admin/visa-types/${id}/versions`, {
+      const r = await api.post(`/api/manager/visa-types/${id}/versions`, {
         copyFromVersionId: v.id,
       });
       toast(
@@ -33,7 +33,7 @@ export default function Versions() {
           v0: r.versionNo,
         }),
       );
-      navigate(`/admin/versions/${r.id}`);
+      navigate(`/manager/versions/${r.id}`);
     } catch (ex) {
       toast(ex.message, 'danger');
     } finally {
@@ -45,12 +45,12 @@ export default function Versions() {
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
-          label: t('Визийн төрөл'),
-          to: '/admin/visa-types',
+          label: t('Визийн мэдээлэл'),
+          to: '/manager/visa-types',
         },
         {
           label: tv?.code || '…',
@@ -65,7 +65,7 @@ export default function Versions() {
           v0: tv.country.name,
         })
       }
-      actions={<LinkButton to={`/admin/visa-types/${id}/versions/new`}>{t('Шинэ хувилбар')}</LinkButton>}
+      actions={<LinkButton to={`/manager/visa-types/${id}/versions/new`}>{t('Шинэ хувилбар')}</LinkButton>}
     >
       <ErrorBox error={error} onRetry={reload} />
       {loading ? (
@@ -112,8 +112,8 @@ export default function Versions() {
                       <span className="muted">{fmtDateTime(v.createdAt)}</span>
                     </td>
                     <td className="row-actions">
-                      <Link to={`/admin/versions/${v.id}`}>{v.publishedAt ? t('Үзэх') : t('Засах')}</Link>
-                      <Link to={`/admin/versions/${v.id}/requirements`}>{t('Шаардлага')}</Link>
+                      <Link to={`/manager/versions/${v.id}`}>{v.publishedAt ? t('Үзэх') : t('Засах')}</Link>
+                      <Link to={`/manager/versions/${v.id}/requirements`}>{t('Шаардлага')}</Link>
                       <Button variant="ghost" className="btn-sm" loading={busy === v.id} onClick={() => copy(v)}>
                         {t('Хуулж шинэ')}
                       </Button>

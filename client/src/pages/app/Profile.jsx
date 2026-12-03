@@ -16,7 +16,7 @@ import {
   fmtDateTime,
   TableWrap,
 } from '../../components/ui.jsx';
-import { useAuth, ROLE_LABEL } from '../../auth.jsx';
+import { useAuth, ROLE_LABEL, HOME_BY_ROLE } from '../../auth.jsx';
 import { PrivacyCard } from '../../components/Privacy.jsx';
 import PersonalInfoCard from '../../components/PersonalInfoCard.jsx';
 
@@ -35,7 +35,7 @@ export default function Profile() {
   });
   const [pwErr, setPwErr] = useState({});
   const [busy2, setBusy2] = useState(false);
-  const area = user.role === 'APPLICANT' ? '/app' : user.role === 'OPERATOR' ? '/operator' : '/admin';
+  const area = HOME_BY_ROLE[user.role] || '/';
   async function saveName(e) {
     e.preventDefault();
     setNameErr('');

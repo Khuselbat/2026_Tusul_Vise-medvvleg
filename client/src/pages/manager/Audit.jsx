@@ -96,7 +96,7 @@ export default function Audit() {
     actor: sp.get('actor') || '',
     page: sp.get('page') || '1',
   };
-  const { data, error, loading, reload } = useAsync(() => api.get(`/api/admin/audit${qs(p)}`), [sp.toString()]);
+  const { data, error, loading, reload } = useAsync(() => api.get(`/api/manager/audit${qs(p)}`), [sp.toString()]);
   const [row, setRow] = useState(null);
   const set = (k) => (e) => {
     const n = new URLSearchParams(sp);
@@ -109,8 +109,8 @@ export default function Audit() {
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
           label: t('Үйлдлийн бүртгэл'),

@@ -34,7 +34,7 @@ const EMPTY = {
 export default function Requirements() {
   const { id } = useParams();
   const toast = useToast();
-  const { data, error, loading, reload } = useAsync(() => api.get(`/api/admin/versions/${id}`), [id]);
+  const { data, error, loading, reload } = useAsync(() => api.get(`/api/manager/versions/${id}`), [id]);
   const [edit, setEdit] = useState(null);
   const [f, setF] = useState(EMPTY);
   const [errs, setErrs] = useState({});
@@ -47,7 +47,7 @@ export default function Requirements() {
   async function saveMap() {
     setBusy(true);
     try {
-      await api.put(`/api/admin/requirements/${mapFor.id}/document-types`, { typeCodes: mapSel });
+      await api.put(`/api/manager/requirements/${mapFor.id}/document-types`, { typeCodes: mapSel });
       toast(t('Хадгалагдлаа.'));
       setMapFor(null);
       reload();
@@ -93,8 +93,8 @@ export default function Requirements() {
         ...f,
         sortOrder: Number(f.sortOrder) || 0,
       };
-      if (edit.id) await api.put(`/api/admin/requirements/${edit.id}`, body);
-      else await api.post(`/api/admin/versions/${id}/requirements`, body);
+      if (edit.id) await api.put(`/api/manager/requirements/${edit.id}`, body);
+      else await api.post(`/api/manager/versions/${id}/requirements`, body);
       toast(t('Хадгалагдлаа.'));
       setEdit(null);
       reload();
@@ -110,7 +110,7 @@ export default function Requirements() {
   async function remove() {
     setBusy(true);
     try {
-      await api.del(`/api/admin/requirements/${del.id}`);
+      await api.del(`/api/manager/requirements/${del.id}`);
       toast(t('Устгалаа.'), 'info');
       setDel(null);
       reload();
@@ -125,16 +125,16 @@ export default function Requirements() {
     <Page
       crumb={[
         {
-          label: t('Админ'),
-          to: '/admin',
+          label: t('Менежер'),
+          to: '/manager',
         },
         {
-          label: t('Визийн төрөл'),
-          to: '/admin/visa-types',
+          label: t('Визийн мэдээлэл'),
+          to: '/manager/visa-types',
         },
         {
           label: v ? `${v.typeCode} v${v.versionNo}` : '…',
-          to: `/admin/versions/${id}`,
+          to: `/manager/versions/${id}`,
         },
         {
           label: t('Шаардлага'),
@@ -145,7 +145,7 @@ export default function Requirements() {
       actions={
         <>
           {!ro && <Button onClick={() => open(null)}>{t('Шаардлага нэмэх')}</Button>}
-          <LinkButton variant="ghost" to={`/admin/versions/${id}`}>
+          <LinkButton variant="ghost" to={`/manager/versions/${id}`}>
             {t('Хувилбар руу')}
           </LinkButton>
         </>
@@ -154,7 +154,7 @@ export default function Requirements() {
       {ro && (
         <Alert tone="info">
           {t('Нийтэлсэн хувилбарын шаардлагыг засахгүй (зөвхөн уншина).')}{' '}
-          <Link to={`/admin/versions/${id}`}>{t('Хуулж шинэ хувилбар үүсгэх')}</Link>
+          <Link to={`/manager/versions/${id}`}>{t('Хуулж шинэ хувилбар үүсгэх')}</Link>
         </Alert>
       )}
       <Alert tone="warn">{t('Жишээ шаардлагыг бодит хууль зүйн шаардлага гэж үзэхгүй — эх сурвалжтай тулгаж оруулна.')}</Alert>

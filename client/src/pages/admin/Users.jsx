@@ -19,7 +19,7 @@ import {
 } from '../../components/ui.jsx';
 import { ROLE_LABEL, useAuth } from '../../auth.jsx';
 
-// Зураг 59 Хэрэглэгч ба эрхийн удирдлага — паспорт, анкет, файл нээхгүй
+// Зураг 66 Хэрэглэгч ба эрхийн удирдлага (UC-09) — паспорт, анкет, файл нээхгүй
 import { t } from '../../i18n.js';
 export default function Users() {
   const toast = useToast();
@@ -50,6 +50,28 @@ export default function Users() {
   const [mfaReset, setMfaReset] = useState(null);
   const [mfaErr, setMfaErr] = useState('');
   const { user: me } = useAuth();
+  const [edit, setEdit] = useState(null);
+  const [ef, setEf] = useState({ name: '', role: 'OPERATOR' });
+  const [editErrs, setEditErrs] = useState({});
+  const openEdit = (u) => {
+    setEdit(u);
+    setEf({ name: u.name, role: u.role });
+    setEditErrs({});
+  };
+  async function saveEdit() {
+    if (ef.name.trim().length < 2) return setEditErrs({ name: t('Нэр оруулна уу.') });
+    setBusy(true);
+    try {
+      await api.put(`/api/admin/users/${edit.id}`, ef);
+      toast(t('Хадгалагдлаа.'));
+      setEdit(null);
+      reload();
+    } catch (ex) {
+      setEditErrs({ ...ex.fields, _: Object.keys(ex.fields || {}).length ? '' : ex.message });
+    } finally {
+      setBusy(false);
+    }
+  }
   async function doMfaReset() {
     setBusy(true);
     setMfaErr('');
@@ -144,6 +166,7 @@ export default function Users() {
             <option value="">{t('Бүгд')}</option>
             <option value="APPLICANT">{t('Мэдүүлэгч')}</option>
             <option value="OPERATOR">{t('Оператор')}</option>
+            <option value="MANAGER">{t('Менежер')}</option>
             <option value="ADMIN">{t('Админ')}</option>
           </select>
         </Field>
@@ -191,7 +214,12 @@ export default function Users() {
                     </td>
                     <td>{u.role === 'OPERATOR' ? u.openAssignments : '—'}</td>
                     <td>{fmtDate(u.createdAt)}</td>
-                    <td>
+                    <td className="row-actions">
+                      {u.role !== 'APPLICANT' && (
+                        <button className="btn-link" onClick={() => openEdit(u)}>
+                          {t('Засах')}
+                        </button>
+                      )}
                       <button
                         className={`btn-link ${u.isActive ? 'danger' : ''}`}
                         onClick={() => {
@@ -204,9 +232,6 @@ export default function Users() {
                       {u.role !== 'APPLICANT' && u.mfaEnabled && u.email !== me?.email && (
                         <button
                           className="btn-link"
-                          style={{
-                            marginLeft: 12,
-                          }}
                           onClick={() => {
                             setMfaReset(u);
                             setMfaErr('');
@@ -297,6 +322,37 @@ export default function Users() {
               }
             >
               <option value="OPERATOR">{t('Оператор')}</option>
+              <option value="MANAGER">{t('Менежер')}</option>
+              <option value="ADMIN">{t('Админ')}</option>
+            </select>
+          </Field>
+        </div>
+      </Modal>
+      <Modal
+        open={!!edit}
+        title={t('Ажилтны мэдээлэл засах')}
+        onClose={() => setEdit(null)}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEdit(null)}>
+              {t('Цуцлах')}
+            </Button>
+            <Button loading={busy} onClick={saveEdit}>
+              {t('Хадгалах')}
+            </Button>
+          </>
+        }
+      >
+        <div className="stack">
+          {editErrs._ && <Alert tone="danger">{editErrs._}</Alert>}
+          <p className="small muted mb0">{edit?.email}</p>
+          <Field label={t('Нэр')} htmlFor="en" error={editErrs.name} required>
+            <input id="en" value={ef.name} onChange={(e) => setEf({ ...ef, name: e.target.value })} />
+          </Field>
+          <Field label={t('Эрх')} htmlFor="er" hint={t('Эрх солиход ажилтны бүх сесс хүчингүй болж дахин нэвтэрнэ.')}>
+            <select id="er" value={ef.role} onChange={(e) => setEf({ ...ef, role: e.target.value })}>
+              <option value="OPERATOR">{t('Оператор')}</option>
+              <option value="MANAGER">{t('Менежер')}</option>
               <option value="ADMIN">{t('Админ')}</option>
             </select>
           </Field>

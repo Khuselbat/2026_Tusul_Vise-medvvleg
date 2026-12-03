@@ -94,6 +94,12 @@ export default function VisaDetail() {
                     gridTemplateColumns: '1fr',
                   }}
                 >
+                  {v.sourceOrg && (
+                    <div>
+                      <dt>{t('Эх байгууллага')}</dt>
+                      <dd>{v.sourceOrg}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>{t('Эх холбоос')}</dt>
                     <dd>
