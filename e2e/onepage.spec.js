@@ -130,7 +130,7 @@ test('★ хариу шалгах: формат шалгаж, мэдээллий
   await expect(ready).toHaveCount(0); // өөрчлөхөд бэлтгэл цэвэрлэгдэнэ
 
   await check.getByRole('button', { name: 'Албан порталаар шалгах ↗' }).first().click();
-  const dlg = page.getByRole('dialog', { name: 'Гадаад сайт руу шилжих' });
+  const dlg = page.getByRole('dialog', { name: 'Гаднын сайт руу шилжих' });
   await expect(dlg).toContainText('www.visa.go.kr');
   await dlg.getByRole('button', { name: 'Цуцлах' }).click();
   await expect(dlg).toHaveCount(0);
