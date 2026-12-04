@@ -6,6 +6,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { OfflineBanner } from './Notifications.jsx';
 import Icon from './Icon.jsx';
 import { LogoMark } from './Brand.jsx';
+import { useIntro } from './VideoIntro.jsx';
 import { currentTheme, setTheme } from '../theme.js';
 import { t, lang, LANGS, setLanguage } from '../i18n.js';
 import { NAV_SECTIONS, useActiveSection, scrollToSection, replaceHash, setActiveSection } from '../onepage.js';
@@ -58,9 +59,13 @@ export default function GuestShell() {
     setThemeState(next);
   };
   /** Хэсэг рүү: нүүрэн дээр бол шууд гүйлгэнэ, бусад хуудаснаас /#id руу шилжинэ (OnePage hash-аар гүйлгэнэ) */
+  const { play } = useIntro();
+  // e=null — intro-гийн дараа (үйл явдалгүй) дуудагдана
   const go = (e, id) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
+    if (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+    }
     setOpen(false);
     if (onHome && scrollToSection(id)) {
       replaceHash(id);
@@ -77,7 +82,16 @@ export default function GuestShell() {
       </a>
       <header ref={headerRef} className={`g-header ${scrolled ? 'scrolled' : ''} ${open ? 'menu-open' : ''}`}>
         <div className="g-inner">
-          <a href="/" className="brand" onClick={(e) => go(e, '')}>
+          <a
+            href="/"
+            className="brand"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              setOpen(false);
+              play(() => go(null, ''));
+            }}
+          >
             <LogoMark size={40} />
             <span className="logo-text">
               <span className="logo-name">ЦАХИМ ВИЗ</span>

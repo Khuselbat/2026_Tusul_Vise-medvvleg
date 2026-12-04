@@ -6,10 +6,12 @@ import { useAuth, HOME_BY_ROLE } from '../../auth.jsx';
 // UC-01 Бүртгүүлэх ба нэвтрэх — Зураг 45 Системд нэвтрэх: эрхээр нь /app, /operator, /manager, /admin руу
 import { t } from '../../i18n.js';
 import AuthSwitch from '../../components/AuthSwitch.jsx';
+import { useIntro } from '../../components/VideoIntro.jsx';
 export default function Login() {
   const { user, login } = useAuth();
   const [sp] = useSearchParams();
   const navigate = useNavigate();
+  const { play } = useIntro();
   const [f, setF] = useState({
     email: '',
     password: '',
@@ -39,9 +41,12 @@ export default function Login() {
       }
       const u = r.user;
       const home = HOME_BY_ROLE[u.role];
-      navigate(next && next.startsWith(home) ? next : home, {
-        replace: true,
-      });
+      // Амжилттай нэвтэрсний дараа intro (D-105), дараа нь эрхийн нүүр
+      play(() =>
+        navigate(next && next.startsWith(home) ? next : home, {
+          replace: true,
+        }),
+      );
     } catch (ex) {
       setErr(ex.message);
       setErrors(ex.fields || {});

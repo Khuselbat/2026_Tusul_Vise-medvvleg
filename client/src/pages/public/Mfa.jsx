@@ -6,11 +6,13 @@ import { useAuth, HOME_BY_ROLE } from '../../auth.jsx';
 
 // Үе 2 — ажилтны хоёр шатлалт баталгаажуулалт (TOTP). mode=ENROLL: QR уншуулж бүртгүүлэх; VERIFY: код оруулах.
 import { t } from '../../i18n.js';
+import { useIntro } from '../../components/VideoIntro.jsx';
 export default function Mfa() {
   const [sp] = useSearchParams();
   const mode = sp.get('mode') === 'ENROLL' ? 'ENROLL' : 'VERIFY';
   const navigate = useNavigate();
   const { user, completeLogin } = useAuth();
+  const { play } = useIntro();
   const [setup, setSetup] = useState(null);
   const [code, setCode] = useState('');
   const [useRecovery, setUseRecovery] = useState(false);
@@ -37,9 +39,12 @@ export default function Mfa() {
     const next = sp.get('next');
     const home = HOME_BY_ROLE[u.role];
     completeLogin(u);
-    navigate(next && next.startsWith(home) ? next : home, {
-      replace: true,
-    });
+    // 2FA баталгаажсаны дараа intro (D-105), дараа нь эрхийн нүүр
+    play(() =>
+      navigate(next && next.startsWith(home) ? next : home, {
+        replace: true,
+      }),
+    );
   };
   async function submit(e) {
     e.preventDefault();

@@ -206,3 +206,6 @@ Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт,
   Өмнө IntroGate/VisaIntro (Framer Motion) байгаагүй.
 * Helmet CSP: `media-src 'self'` нэмэв.
 * Тест: `e2e/video-intro.spec.js` — тестэд гарахгүй, `?intro=1`, Алгасах/Esc, session-д нэг удаа, reduced-motion, `?intro=0`.
+* Өөрчлөлт (D-105): intro зөвхөн лого дээр дарах ба амжилттай нэвтрэх (2FA-ийн дараа) үед — `IntroProvider` + `useIntro().play(onDone)`
+  (`Layout`/`GuestShell` лого, `Login`, `Mfa`). Ачаалах/refresh-д гарахгүй, `sessionStorage` устсан, `?intro=1` зөвхөн dev-д.
+  Тест (8): лого (хулгана, Tab+Enter) → `/`, мэдүүлэгч → `/app`, оператор 2FA → `/operator`, refresh, буруу нууц үг, webdriver/`?intro=0`/reduced-motion, ачаалал алдаа.

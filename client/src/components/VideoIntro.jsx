@@ -1,60 +1,98 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n.js';
 
-// Нээлтийн intro видео (D-104). Видео өөрийн серверээс (/intro/intro.mp4, CSP media-src 'self'), дуугүй; poster-гүй — бараан фон.
-// Гарах нөхцөл: ?intro=1 → заавал; ?intro=0, prefers-reduced-motion, navigator.webdriver (E2E), / биш хуудас,
-// энэ session-д аль хэдийн үзсэн → гарахгүй. Ачаалагдахгүй/3 сек-д эхлэхгүй бол шууд апп руу; 12 сек-ээс урт бол дуусгана.
+// Нээлтийн intro видео (D-104, D-105). Видео өөрийн серверээс (/intro/intro.mp4, CSP media-src 'self'), дуугүй; poster-гүй.
+// Зөвхөн 2 тохиолдолд: header-ийн лого дээр дарах, амжилттай нэвтрэх (2FA-ийн дараа) — useIntro().play(onDone).
+// Сайт ачаалахад автоматаар гарахгүй. ?intro=0, navigator.webdriver (E2E), prefers-reduced-motion → тоглуулахгүй, onDone шууд.
+// ?intro=1 — зөвхөн хөгжүүлэлтэд (vite dev) хуудас ачаалахад шалгах зорилгоор.
+// Ачаалагдахгүй / 3 сек-д эхлэхгүй / autoplay хориглогдвол шууд; 12 сек-ээс урт бол дуусгана.
 
-const SEEN_KEY = 'civiz.introSeen';
 const START_TIMEOUT_MS = 3000;
 const MAX_MS = 12000;
 const FADE_MS = 500;
 
-export function shouldShowIntro(win = typeof window === 'undefined' ? null : window) {
-  if (!win) return false;
-  const p = new URLSearchParams(win.location.search).get('intro');
-  if (p === '1') return true;
-  if (p === '0') return false;
-  if (win.location.pathname !== '/') return false;
-  if (win.navigator?.webdriver) return false;
-  if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    if (win.sessionStorage.getItem(SEEN_KEY)) return false;
-  } catch {
-    /* хувийн горим — sessionStorage байхгүй: үзүүлнэ */
-  }
-  return true;
+export function introDisabled(win = typeof window === 'undefined' ? null : window) {
+  if (!win) return true;
+  if (new URLSearchParams(win.location.search).get('intro') === '0') return true;
+  if (win.navigator?.webdriver) return true;
+  if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return true;
+  return false;
 }
 
-function markSeen() {
-  try {
-    window.sessionStorage.setItem(SEEN_KEY, '1');
-  } catch {
-    /* хувийн горим */
-  }
-}
+const IntroCtx = createContext({ play: (onDone) => onDone?.() });
+export const useIntro = () => useContext(IntroCtx);
 
-export default function VideoIntro() {
-  const [phase, setPhase] = useState(() => (shouldShowIntro() ? 'play' : 'done'));
-  const videoRef = useRef(null);
-  const skipRef = useRef(null);
-  const started = useRef(false);
+export function IntroProvider({ children }) {
+  const [runId, setRunId] = useState(0); // 0 — тоглохгүй
+  const active = useRef(false);
+  const pending = useRef(null);
 
-  // fade=false — алдаа/эхлээгүй үед бүдгэрэлгүйгээр шууд
-  const finish = useCallback((fade = true) => {
-    markSeen();
-    setPhase((p) => (p === 'done' ? p : fade ? 'fade' : 'done'));
+  const start = useCallback((onDone) => {
+    active.current = true;
+    pending.current = onDone || null;
+    setRunId((n) => n + 1);
+  }, []);
+
+  const play = useCallback(
+    (onDone) => {
+      if (active.current) return; // давхар гаргахгүй (тоглож/бүдгэрч байхад дахин дарсныг үл тооно)
+      if (introDisabled()) {
+        onDone?.();
+        return;
+      }
+      start(onDone);
+    },
+    [start],
+  );
+
+  // Бүдгэрч эхлэхэд шилжинэ — шинэ хуудас давхаргын доор бэлэн болно
+  const onFinish = useCallback(() => {
+    const fn = pending.current;
+    pending.current = null;
+    fn?.();
+  }, []);
+  const onClosed = useCallback(() => {
+    active.current = false;
+    setRunId(0);
   }, []);
 
   useEffect(() => {
-    if (phase !== 'fade') return undefined;
-    const id = setTimeout(() => setPhase('done'), FADE_MS);
-    return () => clearTimeout(id);
-  }, [phase]);
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('intro') === '1') start(null);
+  }, [start]);
+
+  const value = useMemo(() => ({ play }), [play]);
+  return (
+    <IntroCtx.Provider value={value}>
+      {children}
+      {runId > 0 && <VideoIntro key={runId} onFinish={onFinish} onClosed={onClosed} />}
+    </IntroCtx.Provider>
+  );
+}
+
+function VideoIntro({ onFinish, onClosed }) {
+  const [fading, setFading] = useState(false);
+  const videoRef = useRef(null);
+  const skipRef = useRef(null);
+  const started = useRef(false);
+  const finished = useRef(false);
+  const timers = useRef([]);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+
+  // fade=false — алдаа/эхлээгүй үед бүдгэрэлгүйгээр шууд
+  const finish = useCallback(
+    (fade = true) => {
+      if (finished.current) return;
+      finished.current = true;
+      onFinish();
+      if (fade) {
+        setFading(true);
+        later(onClosed, FADE_MS);
+      } else onClosed();
+    },
+    [onFinish, onClosed],
+  );
 
   useEffect(() => {
-    if (phase !== 'play') return undefined;
-    markSeen();
     skipRef.current?.focus();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -62,31 +100,29 @@ export default function VideoIntro() {
       if (e.key === 'Escape') finish();
     };
     window.addEventListener('keydown', onKey);
-    const startTimer = setTimeout(() => {
+    later(() => {
       if (!started.current) finish(false);
     }, START_TIMEOUT_MS);
-    // autoplay хориглогдвол (play() reject) апп руу шууд
+    // autoplay хориглогдвол (play() reject) шууд
     const pr = videoRef.current?.play?.();
     if (pr?.catch) pr.catch(() => finish(false));
+    const list = timers.current;
     return () => {
       window.removeEventListener('keydown', onKey);
-      clearTimeout(startTimer);
+      list.forEach(clearTimeout);
       document.body.style.overflow = prevOverflow;
     };
-    // зөвхөн эхлэхэд нэг удаа
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [finish]);
 
   const onPlaying = () => {
     if (started.current) return;
     started.current = true;
-    setTimeout(() => finish(), MAX_MS);
+    later(() => finish(), MAX_MS);
   };
 
-  if (phase === 'done') return null;
   return (
     <div
-      className={`video-intro${phase === 'fade' ? ' is-fading' : ''}`}
+      className={`video-intro${fading ? ' is-fading' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('Танилцуулга видео')}

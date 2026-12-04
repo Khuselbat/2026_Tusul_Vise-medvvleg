@@ -6,6 +6,7 @@ import GuestShell from './GuestShell.jsx';
 import { NotificationBell, EmailVerifyBanner, OfflineBanner } from './Notifications.jsx';
 import Icon from './Icon.jsx';
 import { LogoMark } from './Brand.jsx';
+import { useIntro } from './VideoIntro.jsx';
 import { currentTheme, setTheme } from '../theme.js';
 
 // Хүснэгт 40: эрх тус бүрийн үндсэн цэс
@@ -54,7 +55,16 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const navigate = useNavigate();
+  const { play } = useIntro();
   useEffect(() => setOpen(false), [loc.pathname]);
+  // Лого дээр дарах бүрт intro (D-105), дуусмагц нүүр рүү. Ctrl/Shift/⌘ — хөтчийн шинэ tab/цонх хэвээр.
+  const homeTo = user ? HOME_BY_ROLE[user.role] : '/';
+  const onLogo = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setOpen(false);
+    play(() => navigate(homeTo));
+  };
   const menu = MENUS[user?.role || 'GUEST'];
   const [theme, setThemeState] = useState(currentTheme);
   const toggleTheme = () => {
@@ -102,7 +112,7 @@ export default function Layout() {
         <button className="icon-btn burger" aria-label={t('Цэс')} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <Icon name={open ? 'close' : 'menu'} size={22} />
         </button>
-        <Link to={user ? HOME_BY_ROLE[user.role] : '/'} className="brand">
+        <Link to={homeTo} className="brand" onClick={onLogo}>
           <LogoMark size={40} />
           <span className="logo-text">
             <span className="logo-name">ЦАХИМ ВИЗ</span>
