@@ -44,6 +44,7 @@ import Assignments from './pages/manager/Assignments.jsx';
 import Audit from './pages/manager/Audit.jsx';
 import Stats from './pages/manager/Stats.jsx';
 import { t } from './i18n.js';
+import VideoIntro from './components/VideoIntro.jsx';
 const guard = (role, el) => <RequireRole role={role}>{el}</RequireRole>;
 // Зочны нүүр — нэг урт хуудас; нэвтэрсэн хэрэглэгчид өмнөх нүүр хэвээр
 function HomeRoute() {
@@ -69,79 +70,82 @@ function NotFound() {
 }
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        {/* Зочин — Зураг 37–41 */}
-        <Route path="/" element={<HomeRoute />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-          path="/visas"
-          element={
-            <GuestToSection section="visas">
-              <Visas />
-            </GuestToSection>
-          }
-        />
-        <Route path="/visas/:versionId" element={<VisaDetail />} />
-        <Route
-          path="/help"
-          element={
-            <GuestToSection section="contact">
-              <Help />
-            </GuestToSection>
-          }
-        />
-        {/* Үе 2 — 2FA, нууц үг сэргээх, имэйл баталгаажуулалт */}
-        <Route path="/login/mfa" element={<Mfa />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/verify-email" element={<VerifyEmail />} />
+    <>
+      <VideoIntro />
+      <Routes>
+        <Route element={<Layout />}>
+          {/* Зочин — Зураг 37–41 */}
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/visas"
+            element={
+              <GuestToSection section="visas">
+                <Visas />
+              </GuestToSection>
+            }
+          />
+          <Route path="/visas/:versionId" element={<VisaDetail />} />
+          <Route
+            path="/help"
+            element={
+              <GuestToSection section="contact">
+                <Help />
+              </GuestToSection>
+            }
+          />
+          {/* Үе 2 — 2FA, нууц үг сэргээх, имэйл баталгаажуулалт */}
+          <Route path="/login/mfa" element={<Mfa />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
 
-        {/* Мэдүүлэгч — Зураг 42–50 */}
-        <Route path="/app" element={guard('APPLICANT', <AppDashboard />)} />
-        <Route path="/app/new" element={guard('APPLICANT', <NewForm />)} />
-        <Route path="/app/new/documents" element={guard('APPLICANT', <NewDocuments />)} />
-        <Route path="/app/new/confirm" element={guard('APPLICANT', <NewConfirm />)} />
-        <Route path="/app/submitted/:id" element={guard('APPLICANT', <Submitted />)} />
-        <Route path="/app/applications" element={guard('APPLICANT', <Archive />)} />
-        <Route path="/app/applications/:id" element={guard('APPLICANT', <ApplicationDetail />)} />
-        <Route path="/app/profile" element={guard('APPLICANT', <Profile />)} />
-        <Route path="/app/official-result" element={guard('APPLICANT', <OfficialResult />)} />
-        <Route path="/app/imports" element={guard('APPLICANT', <Imports />)} />
-        <Route path="/app/documents" element={guard('APPLICANT', <Documents />)} />
-        <Route path="/app/imports/new" element={guard('APPLICANT', <ImportNew />)} />
-        <Route path="/app/imports/:id" element={guard('APPLICANT', <ImportDetail />)} />
+          {/* Мэдүүлэгч — Зураг 42–50 */}
+          <Route path="/app" element={guard('APPLICANT', <AppDashboard />)} />
+          <Route path="/app/new" element={guard('APPLICANT', <NewForm />)} />
+          <Route path="/app/new/documents" element={guard('APPLICANT', <NewDocuments />)} />
+          <Route path="/app/new/confirm" element={guard('APPLICANT', <NewConfirm />)} />
+          <Route path="/app/submitted/:id" element={guard('APPLICANT', <Submitted />)} />
+          <Route path="/app/applications" element={guard('APPLICANT', <Archive />)} />
+          <Route path="/app/applications/:id" element={guard('APPLICANT', <ApplicationDetail />)} />
+          <Route path="/app/profile" element={guard('APPLICANT', <Profile />)} />
+          <Route path="/app/official-result" element={guard('APPLICANT', <OfficialResult />)} />
+          <Route path="/app/imports" element={guard('APPLICANT', <Imports />)} />
+          <Route path="/app/documents" element={guard('APPLICANT', <Documents />)} />
+          <Route path="/app/imports/new" element={guard('APPLICANT', <ImportNew />)} />
+          <Route path="/app/imports/:id" element={guard('APPLICANT', <ImportDetail />)} />
 
-        {/* Оператор — Зураг 51–53 */}
-        <Route path="/operator" element={guard('OPERATOR', <Worklist />)} />
-        <Route path="/operator/applications/:id" element={guard('OPERATOR', <Review />)} />
-        <Route path="/operator/applications/:id/history" element={guard('OPERATOR', <ReviewHistory />)} />
-        <Route path="/operator/history" element={guard('OPERATOR', <MyReviews />)} />
-        <Route path="/operator/profile" element={guard('OPERATOR', <Profile />)} />
+          {/* Оператор — Зураг 51–53 */}
+          <Route path="/operator" element={guard('OPERATOR', <Worklist />)} />
+          <Route path="/operator/applications/:id" element={guard('OPERATOR', <Review />)} />
+          <Route path="/operator/applications/:id/history" element={guard('OPERATOR', <ReviewHistory />)} />
+          <Route path="/operator/history" element={guard('OPERATOR', <MyReviews />)} />
+          <Route path="/operator/profile" element={guard('OPERATOR', <Profile />)} />
 
-        {/* Админ — Зураг 54–61 */}
-        <Route path="/admin" element={guard('ADMIN', <AdminDashboard />)} />
-        <Route path="/admin/countries" element={guard('ADMIN', <Countries />)} />
-        <Route path="/admin/visa-types" element={guard('ADMIN', <VisaTypes />)} />
-        <Route path="/admin/users" element={guard('ADMIN', <Users />)} />
-        <Route path="/admin/deletion-requests" element={guard('ADMIN', <DeletionRequests />)} />
-        <Route path="/admin/profile" element={guard('ADMIN', <Profile />)} />
+          {/* Админ — Зураг 54–61 */}
+          <Route path="/admin" element={guard('ADMIN', <AdminDashboard />)} />
+          <Route path="/admin/countries" element={guard('ADMIN', <Countries />)} />
+          <Route path="/admin/visa-types" element={guard('ADMIN', <VisaTypes />)} />
+          <Route path="/admin/users" element={guard('ADMIN', <Users />)} />
+          <Route path="/admin/deletion-requests" element={guard('ADMIN', <DeletionRequests />)} />
+          <Route path="/admin/profile" element={guard('ADMIN', <Profile />)} />
 
-        {/* Менежер — Зураг 64, 65, 67–69 (UC-07, UC-08) */}
-        <Route path="/manager" element={guard('MANAGER', <ManagerDashboard />)} />
-        <Route path="/manager/visa-types" element={guard('MANAGER', <VisaInfo />)} />
-        <Route path="/manager/visa-types/:id/versions" element={guard('MANAGER', <Versions />)} />
-        <Route path="/manager/visa-types/:id/versions/new" element={guard('MANAGER', <VersionEdit />)} />
-        <Route path="/manager/versions/:versionId" element={guard('MANAGER', <VersionEdit />)} />
-        <Route path="/manager/versions/:id/requirements" element={guard('MANAGER', <Requirements />)} />
-        <Route path="/manager/assignments" element={guard('MANAGER', <Assignments />)} />
-        <Route path="/manager/audit" element={guard('MANAGER', <Audit />)} />
-        <Route path="/manager/stats" element={guard('MANAGER', <Stats />)} />
-        <Route path="/manager/profile" element={guard('MANAGER', <Profile />)} />
+          {/* Менежер — Зураг 64, 65, 67–69 (UC-07, UC-08) */}
+          <Route path="/manager" element={guard('MANAGER', <ManagerDashboard />)} />
+          <Route path="/manager/visa-types" element={guard('MANAGER', <VisaInfo />)} />
+          <Route path="/manager/visa-types/:id/versions" element={guard('MANAGER', <Versions />)} />
+          <Route path="/manager/visa-types/:id/versions/new" element={guard('MANAGER', <VersionEdit />)} />
+          <Route path="/manager/versions/:versionId" element={guard('MANAGER', <VersionEdit />)} />
+          <Route path="/manager/versions/:id/requirements" element={guard('MANAGER', <Requirements />)} />
+          <Route path="/manager/assignments" element={guard('MANAGER', <Assignments />)} />
+          <Route path="/manager/audit" element={guard('MANAGER', <Audit />)} />
+          <Route path="/manager/stats" element={guard('MANAGER', <Stats />)} />
+          <Route path="/manager/profile" element={guard('MANAGER', <Profile />)} />
 
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   );
 }

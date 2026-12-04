@@ -47,6 +47,7 @@ export function createApp({ logger = defaultLogger } = {}) {
           defaultSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'blob:'],
           frameSrc: ["'self'", 'blob:'],
+          mediaSrc: ["'self'"], // нээлтийн intro видео (/intro/*) — зөвхөн өөрийн серверээс
           objectSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           upgradeInsecureRequests: config.isProd ? [] : null,

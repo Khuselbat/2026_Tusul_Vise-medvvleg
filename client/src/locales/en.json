@@ -1280,5 +1280,7 @@
   "Бүрдлийн төлөв (дотоод)": "Completeness status (internal)",
   "Энэ нь дотоод дугаар, албан ёсны визийн мэдүүлгийн дугаар биш.": "This is an internal number, not the official visa application number.",
   "Порталд БНСУ-ын байгууллагаас олгосон дугаараа оруулна. «Бүрэн/Дутуу» нь материалын бүрдэл — визийн шийдвэр биш.": "On the portal, enter the number issued by the Korean authority. «Complete/Incomplete» is about your documents — not a visa decision.",
-  "Холбоос хүчингүй байна (нэвтрэх нэр/нууц үг агуулахгүй).": "The link is invalid (it must not contain a username or password)."
+  "Холбоос хүчингүй байна (нэвтрэх нэр/нууц үг агуулахгүй).": "The link is invalid (it must not contain a username or password).",
+  "Алгасах": "Skip",
+  "Танилцуулга видео": "Intro video"
 }

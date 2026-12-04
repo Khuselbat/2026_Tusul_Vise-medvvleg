@@ -197,3 +197,12 @@ Mockup-ын дагуу hero, ★ хариу шалгах, визийн карт,
 * Мэдээлэл зөвхөн хөтөчид; visa.go.kr-ийг scraping хийхгүй — зөвхөн албан порталын холбоос; id-ууд `useId`-аас.
 * Цэвэрлэгээ: хуучин картуудын 13 i18n түлхүүр, `.howto`/`.plain-list` CSS; шинэ `.check-panel`.
 * Тест: `e2e/official-result.spec.js` — нүүртэй ижил талбар/самбар, сервер рүү өгөгдөл явахгүй, давхардсан id байхгүй.
+
+## Нээлтийн intro видео (2026-12-04, салбар `feat/video-intro`)
+
+* Эх: эзэмшигчийн Desktop дээрх `intro_tsahim_viz.mp4` (434 KB) — шахалгүй `client/public/intro/intro.mp4` болгон хуулав
+  (эх файлыг өөрчлөөгүй). WebM, poster-гүй (эзэмшигчийн шийдвэр) — бараан фон.
+* `components/VideoIntro.jsx`: бүтэн дэлгэцийн бараан давхарга, «Алгасах» (баруун дээд, Esc), дуусахад бүдгэрнэ; нөхцөлүүд — D-104.
+  Өмнө IntroGate/VisaIntro (Framer Motion) байгаагүй.
+* Helmet CSP: `media-src 'self'` нэмэв.
+* Тест: `e2e/video-intro.spec.js` — тестэд гарахгүй, `?intro=1`, Алгасах/Esc, session-д нэг удаа, reduced-motion, `?intro=0`.
